@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>TETRIS 33 — Classic &amp; Battle Royale</title>
+<!-- Website Favicon & App Icon -->
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
+<link rel="shortcut icon" href="./favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#070b18" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="TETRIS 33" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -4424,10 +4435,11 @@ window.addEventListener('DOMContentLoaded', () => app.init());
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import {
-    getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+    setPersistence, browserSessionPersistence
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+    getFirestore, doc, getDoc, updateDoc, addDoc, runTransaction,
     collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -4445,11 +4457,19 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   const auth = getAuth(fbApp);
   const db = getFirestore(fbApp);
 
+  // 탭별 독립 인증 상태 유지 (새 탭을 열거나 중복 로그인 차단 시 기존 탭 로그아웃 방지)
+  const persistenceReady = setPersistence(auth, browserSessionPersistence).catch((err) => {
+    console.warn("[T33Auth] 세션 지속성 설정 실패:", err?.code, err);
+  });
+
   const googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: "select_account" });
 
   const SESSION_KEY = "t33_active_session_id";
-  const storage = sessionStorage; // 같은 브라우저의 새 탭도 별도 세션으로 감지
+  const storage = sessionStorage; // 같은 브라우저의 새 탭도 별도 세션으로 분리
+  const HEARTBEAT_INTERVAL_MS = 25 * 1000; // 25초마다 접속 유지 신호
+  const HEARTBEAT_MIN_GAP_MS = 10 * 1000;  // 포커스/복귀 시 최소 전송 간격
+  const SESSION_TTL_MS = 120 * 1000;       // 2분간 응답이 없으면 종료된 세션으로 간주
 
   let authFlowBusy = false;
   let sessionReady = false;
@@ -4457,10 +4477,28 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   let currentProfile = null;
   let sessionUnsub = null;
   let heartbeatTimer = null;
+  let heartbeatVisHandler = null;
+  let heartbeatFocusHandler = null;
+  let lastHeartbeatSent = 0;
   let cachedAdminRecords = [];
 
   const $ = (id) => document.getElementById(id);
 
+  function genSessionId() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  }
+  function isSessionFresh(data) {
+    if (!data?.activeSessionId) return false;
+    const hb = data.lastHeartbeatAt;
+    if (!hb || typeof hb.toMillis !== "function") return false;
+    return (Date.now() - hb.toMillis()) < SESSION_TTL_MS;
+  }
+  function makeAlreadyLoggedInError() {
+    const err = new Error("ALREADY_LOGGED_IN");
+    err.code = "t33/already-logged-in";
+    return err;
+  }
   function fmtDate(ts) {
     if (!ts) return "-";
     const d = ts.toDate ? ts.toDate() : new Date(ts);
@@ -4477,6 +4515,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   }
   function formatAuthError(err) {
     switch (err?.code) {
+      case "t33/already-logged-in":
+        return "이미 다른 기기(또는 다른 탭)에서 로그인 중입니다. 먼저 로그인한 창을 유지하기 위해 새 로그인을 막았습니다. 기존 창에서 로그아웃하거나, 창을 그냥 닫았다면 약 2분 뒤 다시 시도해주세요.";
       case "auth/operation-not-allowed": return "Firebase 콘솔 → Authentication → Sign-in method에서 'Google'을 켜주세요.";
       case "auth/unauthorized-domain": return "Firebase 콘솔 → Authentication → Settings → 승인된 도메인에 현재 주소를 추가해주세요.";
       case "auth/popup-blocked": return "브라우저 팝업 차단이 켜져 있습니다. 팝업을 허용한 뒤 다시 눌러주세요.";
@@ -4484,13 +4524,32 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       case "auth/cancelled-popup-request": return "이미 열린 로그인 창이 있거나 요청이 취소되었습니다. 다시 시도해주세요.";
       case "auth/network-request-failed": return "네트워크 연결을 확인한 뒤 다시 시도해주세요.";
       case "auth/account-exists-with-different-credential": return "같은 이메일로 다른 로그인 방식이 연결되어 있습니다.";
-      case "permission-denied": return "Firestore 권한 오류입니다. 규칙(Rules) 설정을 확인해주세요.";
+      case "permission-denied":
+        return "Firestore 권한 오류입니다. Firebase 콘솔 → Firestore → 규칙(Rules)이 최신 규칙으로 게시됐는지 확인해주세요. (또는 기기 시간이 달라 이미 로그인된 세션 차단 규칙에 걸렸을 수 있습니다.)";
       default: return err?.message || "로그인 처리에 실패했습니다.";
     }
   }
   function clearSessionWatch() {
     if (sessionUnsub) { sessionUnsub(); sessionUnsub = null; }
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+    if (heartbeatVisHandler) {
+      document.removeEventListener("visibilitychange", heartbeatVisHandler);
+      heartbeatVisHandler = null;
+    }
+    if (heartbeatFocusHandler) {
+      window.removeEventListener("focus", heartbeatFocusHandler);
+      heartbeatFocusHandler = null;
+    }
+    lastHeartbeatSent = 0;
+  }
+  function sendHeartbeat(uid, force = false) {
+    if (!currentUser || !sessionReady || currentUser.uid !== uid) return;
+    const now = Date.now();
+    if (!force && (now - lastHeartbeatSent < HEARTBEAT_MIN_GAP_MS)) return;
+    lastHeartbeatSent = now;
+    updateDoc(doc(db, "users", uid), { lastHeartbeatAt: serverTimestamp() }).catch((err) => {
+      console.warn("[T33Auth] heartbeat 실패:", err?.code, err);
+    });
   }
   function forceExitActiveGame() {
     const soundModal = $("sound-modal");
@@ -4514,6 +4573,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
 
   function startSessionWatch(uid, sessionId) {
     clearSessionWatch();
+    lastHeartbeatSent = Date.now();
     sessionUnsub = onSnapshot(
       doc(db, "users", uid),
       async (snap) => {
@@ -4523,53 +4583,85 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         updateAuthUI();
         if (!snap.metadata.fromCache && data.activeSessionId && data.activeSessionId !== sessionId) {
           await fullLogout(false);
-          alert("다른 기기에서 로그인되어 현재 기기에서 자동 로그아웃되었습니다.");
+          alert("세션이 만료되었거나 다른 기기에서 새로 로그인되어 현재 창이 로그아웃되었습니다.");
         }
       },
-      (err) => console.warn("세션 감시 오류:", err)
+      (err) => console.warn("[T33Auth] 세션 감시 오류:", err?.code, err)
     );
-    heartbeatTimer = setInterval(() => {
-      if (!currentUser || !sessionReady) return;
-      updateDoc(doc(db, "users", uid), { lastHeartbeatAt: serverTimestamp() }).catch(() => {});
-    }, 30000);
+    heartbeatTimer = setInterval(() => sendHeartbeat(uid, true), HEARTBEAT_INTERVAL_MS);
+    heartbeatVisHandler = () => {
+      if (document.visibilityState === "visible") sendHeartbeat(uid, false);
+    };
+    heartbeatFocusHandler = () => sendHeartbeat(uid, false);
+    document.addEventListener("visibilitychange", heartbeatVisHandler);
+    window.addEventListener("focus", heartbeatFocusHandler);
   }
 
+  // 선점형(먼저 로그인된 세션 유지 + 신규 중복 로그인 차단) 세션 발급
   async function establishSession(user) {
-    const sessionId = crypto.randomUUID();
+    const existingLocalSid = storage.getItem(SESSION_KEY);
     const userRef = doc(db, "users", user.uid);
-    const snap = await getDoc(userRef);
     const defaultNick = (user.displayName || "").trim().slice(0, 16).trim();
     const initialNickname = defaultNick.length >= 2 ? defaultNick : "플레이어";
     let isNewUser = false;
+    let finalSessionId = null;
+    let finalProfile = null;
 
-    if (!snap.exists()) {
-      isNewUser = true;
-      currentProfile = {
-        email: user.email,
-        nickname: initialNickname,
-        role: "user",
-        activeSessionId: sessionId
-      };
-      await setDoc(userRef, {
-        ...currentProfile,
-        createdAt: serverTimestamp(),
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(userRef);
+
+      if (!snap.exists()) {
+        isNewUser = true;
+        finalSessionId = genSessionId();
+        finalProfile = {
+          email: user.email,
+          nickname: initialNickname,
+          role: "user",
+          activeSessionId: finalSessionId
+        };
+        tx.set(userRef, {
+          ...finalProfile,
+          createdAt: serverTimestamp(),
+          lastLoginAt: serverTimestamp(),
+          lastHeartbeatAt: serverTimestamp()
+        });
+        return;
+      }
+
+      const data = snap.data();
+
+      // 1) 같은 탭이 동일 세션 ID로 다시 인증된 경우 -> 기존 세션 유지/갱신
+      if (existingLocalSid && data.activeSessionId === existingLocalSid) {
+        finalSessionId = existingLocalSid;
+        tx.update(userRef, {
+          lastLoginAt: serverTimestamp(),
+          lastHeartbeatAt: serverTimestamp()
+        });
+        finalProfile = { ...data, activeSessionId: finalSessionId };
+        return;
+      }
+
+      // 2) 이미 다른 기기/탭의 세션이 살아 있는 경우 -> 새 로그인 차단 (기존 로그인 유지)
+      if (isSessionFresh(data)) {
+        throw makeAlreadyLoggedInError();
+      }
+
+      // 3) 로그아웃됐거나 2분 이상 응답이 없는 세션 -> 새 세션 발급
+      finalSessionId = genSessionId();
+      tx.update(userRef, {
+        activeSessionId: finalSessionId,
         lastLoginAt: serverTimestamp(),
         lastHeartbeatAt: serverTimestamp()
       });
-    } else {
-      await updateDoc(userRef, {
-        activeSessionId: sessionId,
-        lastLoginAt: serverTimestamp(),
-        lastHeartbeatAt: serverTimestamp()
-      });
-      currentProfile = { ...snap.data(), activeSessionId: sessionId };
-    }
+      finalProfile = { ...data, activeSessionId: finalSessionId };
+    });
 
-    storage.setItem(SESSION_KEY, sessionId);
+    storage.setItem(SESSION_KEY, finalSessionId);
     currentUser = user;
+    currentProfile = finalProfile;
     sessionReady = true;
     updateAuthUI();
-    startSessionWatch(user.uid, sessionId);
+    startSessionWatch(user.uid, finalSessionId);
 
     if (isNewUser) {
       $("nickname-input").value = defaultNick.length >= 2 ? defaultNick : "";
@@ -4592,7 +4684,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
             lastHeartbeatAt: serverTimestamp()
           });
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn("[T33Auth] 원격 세션 해제 실패:", err?.code, err);
+      }
     }
     storage.removeItem(SESSION_KEY);
     $("nickname-modal").classList.remove("open");
@@ -4600,6 +4694,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     $("admin-modal").classList.remove("open");
     forceExitActiveGame();
     currentProfile = null;
+    currentUser = null;
     updateAuthUI();
     await signOut(auth);
   }
@@ -4629,10 +4724,21 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     $("auth-msg").style.color = "#8cf3ff";
     $("auth-msg").textContent = "Google 로그인 창을 여는 중...";
     try {
+      await persistenceReady;
       const cred = await signInWithPopup(auth, googleProvider);
       await establishSession(cred.user);
       $("auth-modal").classList.remove("open");
     } catch (err) {
+      console.warn("[T33Auth] 로그인 실패:", err?.code, err);
+      // 중복 로그인 차단 또는 오류 시 새로 시도한 이 탭만 로그아웃 (기존 세션 보존)
+      if (auth.currentUser && !sessionReady) {
+        try { await signOut(auth); } catch (_) {}
+      }
+      if (!sessionReady) {
+        currentUser = null;
+        currentProfile = null;
+        updateAuthUI();
+      }
       $("auth-msg").style.color = "#ff8aa0";
       $("auth-msg").textContent = formatAuthError(err);
     } finally {
@@ -4663,9 +4769,11 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     }
   });
 
-  // 새로고침 시 세션 복원
+  // 새로고침 시 현재 탭 세션 복원
   onAuthStateChanged(auth, async (user) => {
+    await persistenceReady;
     if (authFlowBusy) return;
+    if ((auth.currentUser?.uid || null) !== (user?.uid || null)) return;
     currentUser = user;
     if (!user) {
       sessionReady = false;
@@ -4686,10 +4794,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         sessionReady = true;
         updateAuthUI();
         startSessionWatch(user.uid, sid);
+        sendHeartbeat(user.uid, true);
       } else {
         await fullLogout(false);
       }
-    } catch (_) {
+    } catch (err) {
+      console.warn("[T33Auth] 세션 복원 실패:", err?.code, err);
       sessionReady = false;
       updateAuthUI();
     }
@@ -4780,8 +4890,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       appendCell(tr, u.email || "-");
       appendCell(tr, u.role === "admin" ? "관리자" : "일반");
       appendCell(tr, fmtDate(u.createdAt));
-      const hb = u.lastHeartbeatAt?.toMillis ? (Date.now() - u.lastHeartbeatAt.toMillis() < 75000) : false;
-      appendCell(tr, u.activeSessionId ? (hb ? "🟢 접속 중" : "🟡 세션 유지") : "오프라인");
+      const hb = u.lastHeartbeatAt?.toMillis ? (Date.now() - u.lastHeartbeatAt.toMillis() < SESSION_TTL_MS) : false;
+      appendCell(tr, u.activeSessionId ? (hb ? "🟢 접속 중" : "🟡 세션 만료(재로그인 가능)") : "오프라인");
       uBody.appendChild(tr);
     });
     const recSnap = await getDocs(query(collection(db, "playRecords"), orderBy("playedAt", "desc"), limit(200)));
@@ -4830,7 +4940,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           playedAt: serverTimestamp()
         });
       } catch (err) {
-        console.warn("플레이 기록 저장 실패:", err);
+        console.warn("[T33Auth] 플레이 기록 저장 실패:", err?.code, err);
       }
     }
   };
