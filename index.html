@@ -997,6 +997,30 @@
       0 0 8px rgba(0, 245, 255, 0.85),
       0 0 20px rgba(255, 42, 157, 0.48);
   }
+
+  /* ==================== FIREBASE AUTH / RECORDS / ADMIN ==================== */
+  #screen-home .top-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .t33-auth-form { display: flex; flex-direction: column; gap: 10px; }
+  .t33-auth-form input, .t33-select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: rgba(6, 11, 26, 0.9);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 14px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .t33-auth-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 12px rgba(0,229,255,0.28); }
+  .t33-select { width: auto; padding: 6px 10px; font-size: 12px; }
+  .t33-auth-msg { min-height: 18px; font-size: 12.5px; color: #ff8aa0; line-height: 1.45; }
+  .t33-wide-modal { max-width: 780px; max-height: 82vh; }
+  .t33-table-wrap { overflow: auto; max-height: 55vh; border: 1px solid var(--border-soft); border-radius: 12px; }
+  .t33-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+  .t33-table th, .t33-table td { padding: 9px 10px; border-bottom: 1px solid rgba(120,170,255,0.14); white-space: nowrap; }
+  .t33-table th { position: sticky; top: 0; background: #101936; color: #8cf3ff; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -1015,6 +1039,11 @@
       <span>TETRIS 33</span>
     </div>
     <div class="top-actions">
+      <span id="auth-user-pill" class="chip" style="display:none;"></span>
+      <button class="btn btn-sm" id="btn-my-records" style="display:none;">📊 내 기록</button>
+      <button class="btn btn-sm" id="btn-admin-panel" style="display:none; border-color:#ffd43b; color:#ffd43b;">🛡 관리자</button>
+      <button class="btn btn-sm btn-primary" id="btn-auth-open">로그인 / 회원가입</button>
+      <button class="btn btn-sm btn-danger" id="btn-logout" style="display:none;">로그아웃</button>
       <button class="btn" id="btn-sound-home">🔊 볼륨 설정</button>
     </div>
   </header>
@@ -3468,6 +3497,17 @@ const app = {
     document.getElementById('bgm-eq').classList.add('paused');
     document.getElementById('pulse-vignette').classList.remove('active');
     const isWin = rank === 1;
+    window.T33Auth?.savePlayRecord({
+      mode: 't33',
+      subMode: `TETRIS 33 · ${DIFF_CONFIGS[this.t33DiffKey].label}`,
+      score: this.score,
+      lines: this.lines,
+      level: this.level,
+      rank,
+      koCount: this.koCount,
+      elapsedSec: this.elapsed,
+      isWin
+    });
     if (isWin) { this.sfx.playVictory(); this.endFireworkLoop = 1.0; this.fx.spawnSideFireworks(6); }
     else {
       this.sfx.playDeathKO();
@@ -3510,6 +3550,23 @@ const app = {
     }
     this.saveClassicBest(bests);
 
+    const _cm = CLASSIC_MODES.find(x => x.id === this.classicModeId) || CLASSIC_MODES[0];
+    let _subMode = `일반 · ${_cm.name}`;
+    if (_cm.id === 'sprint') _subMode += ` (${this.classicSubOpt}줄)`;
+    else if (_cm.id === 'ultra') _subMode += ` (${this.classicSubOpt / 60}분)`;
+    else if (_cm.id === 'endless') _subMode += this.classicSubOpt === 'fixed' ? ' (고정)' : ' (상승)';
+    window.T33Auth?.savePlayRecord({
+      mode: 'classic',
+      subMode: _subMode,
+      score: this.score,
+      lines: this.lines,
+      level: this.level,
+      rank: null,
+      koCount: null,
+      elapsedSec: this.elapsed,
+      isWin: !!cleared
+    });
+
     document.getElementById('result-title').textContent = cleared ? 'STAGE CLEAR!' : 'GAME OVER';
     const rankEl = document.getElementById('result-rank');
     rankEl.textContent = this.classicModeId === 'sprint' && cleared ? this.fmtTimeMs(this.elapsed) : `${this.score.toLocaleString()}점`;
@@ -3526,6 +3583,8 @@ const app = {
   },
 
   handleKeyDown(e) {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     const code = e.code;
     if (this.screen !== 'game') return;
     if (code === 'KeyP' || code === 'Escape') {
@@ -3754,6 +3813,7 @@ const app = {
   }
 };
 
+window.app = app;
 window.addEventListener('DOMContentLoaded', () => app.init());
 
 </script>
@@ -4243,6 +4303,530 @@ window.addEventListener('DOMContentLoaded', () => app.init());
 
   host.appendChild(svg);
 })();
+</script>
+<!-- ==================== FIREBASE AUTH / RECORDS / ADMIN MODALS ==================== -->
+<!-- 이메일 링크 로그인 모달 -->
+<div class="modal-backdrop" id="auth-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>📩 이메일 로그인</h3>
+      <button class="btn btn-sm" id="btn-auth-close" aria-label="닫기">✕</button>
+    </div>
+    <p style="color:var(--text-dim); font-size:13px; line-height:1.5;">
+      이메일을 입력하면 로그인 확인 링크를 보내드립니다. 메일의 링크를 누르면 바로 로그인됩니다.
+      (처음이면 자동 회원가입)
+    </p>
+    <form id="auth-form" class="t33-auth-form">
+      <input type="email" id="auth-email" placeholder="이메일 주소" required autocomplete="email" />
+      <div id="auth-msg" class="t33-auth-msg"></div>
+      <button type="submit" class="btn btn-primary btn-lg" id="btn-auth-submit" style="width:100%;">
+        로그인 확인 링크 보내기
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- 최초 가입 시 닉네임 설정 모달 -->
+<div class="modal-backdrop" id="nickname-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>👤 닉네임 설정</h3>
+    </div>
+    <form id="nickname-form" class="t33-auth-form">
+      <input type="text" id="nickname-input" placeholder="닉네임 (2~16자)" minlength="2" maxlength="16" required />
+      <div id="nickname-msg" class="t33-auth-msg"></div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">저장하고 시작하기</button>
+    </form>
+  </div>
+</div>
+
+<!-- 내 플레이 기록 모달 -->
+<div class="modal-backdrop" id="records-modal">
+  <div class="modal-card t33-wide-modal">
+    <div class="modal-head">
+      <h3>📊 내 플레이 기록</h3>
+      <button class="btn btn-sm" id="btn-records-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="t33-table-wrap">
+      <table class="t33-table">
+        <thead>
+          <tr><th>일시</th><th>모드</th><th>결과 / 순위</th><th>점수</th><th>줄 / K.O.</th><th>시간</th></tr>
+        </thead>
+        <tbody id="records-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 대시보드 모달 -->
+<div class="modal-backdrop" id="admin-modal">
+  <div class="modal-card t33-wide-modal">
+    <div class="modal-head">
+      <h3>🛡 관리자 패널</h3>
+      <button class="btn btn-sm" id="btn-admin-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="subopt-row" style="margin-bottom:0;">
+      <button class="pill-btn active" id="tab-admin-users">회원가입 명단</button>
+      <button class="pill-btn" id="tab-admin-records">전체 플레이 기록</button>
+      <select id="admin-mode-filter" class="t33-select" style="display:none; margin-left:auto;">
+        <option value="all">전체 모드</option>
+        <option value="classic">일반 테트리스</option>
+        <option value="t33">TETRIS 33</option>
+      </select>
+    </div>
+    <div id="admin-users-wrap" class="t33-table-wrap">
+      <table class="t33-table">
+        <thead>
+          <tr><th>닉네임</th><th>이메일</th><th>권한</th><th>가입일</th><th>접속 상태</th></tr>
+        </thead>
+        <tbody id="admin-users-tbody"></tbody>
+      </table>
+    </div>
+    <div id="admin-records-wrap" class="t33-table-wrap" style="display:none;">
+      <table class="t33-table">
+        <thead>
+          <tr><th>일시</th><th>플레이어</th><th>이메일</th><th>모드</th><th>결과</th><th>점수</th><th>줄 / K.O.</th></tr>
+        </thead>
+        <tbody id="admin-records-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth, sendSignInLinkToEmail, isSignInWithEmailLink,
+    signInWithEmailLink, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
+    collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdnAcZxTbxgZpJGv7FbXoMVKp_JO5wcVg",
+    authDomain: "tetris33-alvin7177.firebaseapp.com",
+    projectId: "tetris33-alvin7177",
+    storageBucket: "tetris33-alvin7177.firebasestorage.app",
+    messagingSenderId: "222586150687",
+    appId: "1:222586150687:web:b09b6f27e204186aa0da2a",
+    measurementId: "G-S762M6KSST"
+  };
+
+  const fbApp = initializeApp(firebaseConfig);
+  const auth = getAuth(fbApp);
+  const db = getFirestore(fbApp);
+
+  const EMAIL_STORAGE_KEY = "t33_email_for_signin";
+  const SESSION_KEY = "t33_active_session_id";
+  const storage = sessionStorage; // 같은 브라우저의 새 탭도 별도 세션으로 감지
+
+  let authFlowBusy = isSignInWithEmailLink(auth, window.location.href);
+  let sessionReady = false;
+  let currentUser = null;
+  let currentProfile = null;
+  let sessionUnsub = null;
+  let heartbeatTimer = null;
+  let cachedAdminRecords = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function fmtDate(ts) {
+    if (!ts) return "-";
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleString("ko-KR", { hour12: false });
+  }
+  function fmtSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+  function appendCell(tr, text) {
+    const td = document.createElement("td");
+    td.textContent = text ?? "-";
+    tr.appendChild(td);
+  }
+  function formatAuthError(err) {
+    switch (err?.code) {
+      case "auth/operation-not-allowed": return "Firebase 콘솔에서 '이메일 링크 로그인'을 켜주세요.";
+      case "auth/invalid-email": return "올바른 이메일 주소를 입력해주세요.";
+      case "auth/unauthorized-continue-uri": return "Firebase 승인된 도메인에 현재 주소를 추가해주세요.";
+      case "auth/invalid-action-code":
+      case "auth/expired-action-code": return "만료되었거나 이미 사용된 링크입니다. 다시 요청해주세요.";
+      case "auth/quota-exceeded": return "잠시 후 다시 시도해주세요. (메일 발송 한도 초과)";
+      default: return err?.message || "처리에 실패했습니다.";
+    }
+  }
+  function clearSessionWatch() {
+    if (sessionUnsub) { sessionUnsub(); sessionUnsub = null; }
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  }
+  function forceExitActiveGame() {
+    const soundModal = $("sound-modal");
+    if (soundModal) soundModal.classList.remove("open");
+    const gameScreen = $("screen-game");
+    if (gameScreen && gameScreen.classList.contains("active")) {
+      window.app?.exitToLobby?.();
+    }
+  }
+  function updateAuthUI() {
+    const ready = !!(currentUser && sessionReady && currentProfile);
+    $("btn-auth-open").style.display = ready ? "none" : "inline-flex";
+    $("auth-user-pill").style.display = ready ? "inline-flex" : "none";
+    $("btn-my-records").style.display = ready ? "inline-flex" : "none";
+    $("btn-logout").style.display = ready ? "inline-flex" : "none";
+    $("btn-admin-panel").style.display = (ready && currentProfile?.role === "admin") ? "inline-flex" : "none";
+    if (ready) {
+      $("auth-user-pill").textContent = `👤 ${currentProfile.nickname}${currentProfile.role === "admin" ? " (관리자)" : ""}`;
+    }
+  }
+
+  function startSessionWatch(uid, sessionId) {
+    clearSessionWatch();
+    sessionUnsub = onSnapshot(
+      doc(db, "users", uid),
+      async (snap) => {
+        if (!snap.exists() || !sessionReady) return;
+        const data = snap.data();
+        currentProfile = data;
+        updateAuthUI();
+        if (data.activeSessionId && data.activeSessionId !== sessionId) {
+          await fullLogout(false);
+          alert("다른 기기에서 로그인되어 현재 기기에서 자동 로그아웃되었습니다.");
+        }
+      },
+      (err) => console.warn("세션 감시 오류:", err)
+    );
+    heartbeatTimer = setInterval(() => {
+      if (!currentUser || !sessionReady) return;
+      updateDoc(doc(db, "users", uid), { lastHeartbeatAt: serverTimestamp() }).catch(() => {});
+    }, 30000);
+  }
+
+  async function establishSession(user) {
+    const sessionId = crypto.randomUUID();
+    const userRef = doc(db, "users", user.uid);
+    const snap = await getDoc(userRef);
+    let isNewUser = false;
+
+    if (!snap.exists()) {
+      isNewUser = true;
+      currentProfile = {
+        email: user.email,
+        nickname: "플레이어",
+        role: "user",
+        activeSessionId: sessionId
+      };
+      await setDoc(userRef, {
+        ...currentProfile,
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp(),
+        lastHeartbeatAt: serverTimestamp()
+      });
+    } else {
+      await updateDoc(userRef, {
+        activeSessionId: sessionId,
+        lastLoginAt: serverTimestamp(),
+        lastHeartbeatAt: serverTimestamp()
+      });
+      currentProfile = { ...snap.data(), activeSessionId: sessionId };
+    }
+
+    storage.setItem(SESSION_KEY, sessionId);
+    currentUser = user;
+    sessionReady = true;
+    updateAuthUI();
+    startSessionWatch(user.uid, sessionId);
+
+    if (isNewUser) {
+      $("nickname-input").value = "";
+      $("nickname-msg").textContent = "";
+      $("nickname-modal").classList.add("open");
+    }
+  }
+
+  async function fullLogout(clearRemote = true) {
+    const sid = storage.getItem(SESSION_KEY);
+    const uid = auth.currentUser?.uid;
+    clearSessionWatch();
+    sessionReady = false;
+    if (clearRemote && uid && sid) {
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists() && snap.data().activeSessionId === sid) {
+          await updateDoc(doc(db, "users", uid), {
+            activeSessionId: null,
+            lastHeartbeatAt: serverTimestamp()
+          });
+        }
+      } catch (_) {}
+    }
+    storage.removeItem(SESSION_KEY);
+    $("nickname-modal").classList.remove("open");
+    $("records-modal").classList.remove("open");
+    $("admin-modal").classList.remove("open");
+    forceExitActiveGame();
+    currentProfile = null;
+    updateAuthUI();
+    await signOut(auth);
+  }
+
+  // 이메일의 로그인 확인 링크를 눌러 돌아왔을 때 처리
+  async function handleEmailLinkReturn() {
+    if (!isSignInWithEmailLink(auth, window.location.href)) return;
+    authFlowBusy = true;
+    try {
+      let email = localStorage.getItem(EMAIL_STORAGE_KEY);
+      if (!email) {
+        email = (window.prompt("보안 확인을 위해 로그인할 이메일 주소를 한 번 더 입력해주세요.") || "").trim();
+      }
+      if (!email) throw new Error("이메일이 입력되지 않아 로그인을 취소했습니다.");
+
+      const cred = await signInWithEmailLink(auth, email, window.location.href);
+      localStorage.removeItem(EMAIL_STORAGE_KEY);
+      window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+      await establishSession(cred.user);
+    } catch (err) {
+      $("auth-msg").style.color = "#ff8aa0";
+      $("auth-msg").textContent = formatAuthError(err);
+      $("auth-modal").classList.add("open");
+    } finally {
+      authFlowBusy = false;
+    }
+  }
+
+  // 모달 열기/닫기/배경 클릭 닫기/로그아웃
+  $("btn-auth-open").addEventListener("click", () => {
+    $("auth-msg").style.color = "#ff8aa0";
+    $("auth-msg").textContent = "";
+    $("auth-modal").classList.add("open");
+  });
+  $("btn-auth-close").addEventListener("click", () => $("auth-modal").classList.remove("open"));
+  $("auth-modal").addEventListener("click", (e) => { if (e.target.id === "auth-modal") $("auth-modal").classList.remove("open"); });
+  $("records-modal").addEventListener("click", (e) => { if (e.target.id === "records-modal") $("records-modal").classList.remove("open"); });
+  $("admin-modal").addEventListener("click", (e) => { if (e.target.id === "admin-modal") $("admin-modal").classList.remove("open"); });
+  $("btn-logout").addEventListener("click", () => fullLogout(true));
+
+  // 로그인 확인 링크 발송
+  $("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (window.location.protocol === "file:") {
+      $("auth-msg").style.color = "#ff8aa0";
+      $("auth-msg").textContent = "이메일 링크 로그인은 file:// 더블클릭에서는 동작하지 않습니다. Live Server, npx serve, 또는 Firebase Hosting 주소로 열어주세요.";
+      return;
+    }
+    const email = $("auth-email").value.trim();
+    const submitBtn = $("btn-auth-submit");
+    if (!email) return;
+    submitBtn.disabled = true;
+    $("auth-msg").style.color = "#8cf3ff";
+    $("auth-msg").textContent = "로그인 확인 링크를 보내는 중...";
+    try {
+      await sendSignInLinkToEmail(auth, email, {
+        url: window.location.origin + window.location.pathname,
+        handleCodeInApp: true
+      });
+      localStorage.setItem(EMAIL_STORAGE_KEY, email);
+      $("auth-msg").textContent = "메일을 보냈습니다! 받은편지함(또는 스팸함)의 로그인 링크를 눌러주세요.";
+    } catch (err) {
+      $("auth-msg").style.color = "#ff8aa0";
+      $("auth-msg").textContent = formatAuthError(err);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // 최초 가입 닉네임 저장
+  $("nickname-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nickname = $("nickname-input").value.trim();
+    if (nickname.length < 2 || nickname.length > 16) {
+      $("nickname-msg").textContent = "닉네임은 2~16자로 입력해주세요.";
+      return;
+    }
+    try {
+      await updateDoc(doc(db, "users", currentUser.uid), { nickname });
+      currentProfile.nickname = nickname;
+      $("nickname-modal").classList.remove("open");
+      updateAuthUI();
+    } catch (err) {
+      $("nickname-msg").textContent = err.message || "닉네임 저장에 실패했습니다.";
+    }
+  });
+
+  // 새로고침 시 세션 복원
+  onAuthStateChanged(auth, async (user) => {
+    if (authFlowBusy) return;
+    currentUser = user;
+    if (!user) {
+      sessionReady = false;
+      currentProfile = null;
+      clearSessionWatch();
+      updateAuthUI();
+      return;
+    }
+    const sid = storage.getItem(SESSION_KEY);
+    if (!sid) {
+      await fullLogout(false);
+      return;
+    }
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists() && snap.data().activeSessionId === sid) {
+        currentProfile = snap.data();
+        sessionReady = true;
+        updateAuthUI();
+        startSessionWatch(user.uid, sid);
+      } else {
+        await fullLogout(false);
+      }
+    } catch (_) {
+      sessionReady = false;
+      updateAuthUI();
+    }
+  });
+
+  // 미로그인 시 게임 시작 차단
+  ["btn-classic-start", "btn-t33-start"].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("click", (e) => {
+      if (!currentUser || !sessionReady) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        $("auth-msg").style.color = "#ff8aa0";
+        $("auth-msg").textContent = "게임을 시작하려면 먼저 이메일 로그인을 완료해주세요.";
+        $("auth-modal").classList.add("open");
+      }
+    }, true);
+  });
+
+  // 내 기록 조회 (최초 1회 콘솔 오류 링크로 uid + playedAt 복합 인덱스 생성 필요)
+  $("btn-my-records").addEventListener("click", async () => {
+    if (!currentUser || !sessionReady) return;
+    const tbody = $("records-tbody");
+    tbody.innerHTML = "";
+    $("records-modal").classList.add("open");
+    try {
+      const q = query(
+        collection(db, "playRecords"),
+        where("uid", "==", currentUser.uid),
+        orderBy("playedAt", "desc"),
+        limit(50)
+      );
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6; td.textContent = "아직 플레이 기록이 없습니다.";
+        tr.appendChild(td); tbody.appendChild(tr); return;
+      }
+      snap.forEach((docSnap) => {
+        const r = docSnap.data();
+        const tr = document.createElement("tr");
+        appendCell(tr, fmtDate(r.playedAt));
+        appendCell(tr, r.subMode || (r.mode === "t33" ? "TETRIS 33" : "일반"));
+        appendCell(tr, r.mode === "t33" ? (r.rank === 1 ? "👑 #1" : `#${r.rank ?? "-"} / 33`) : (r.isWin ? "클리어" : "종료"));
+        appendCell(tr, Number(r.score || 0).toLocaleString());
+        appendCell(tr, r.mode === "t33" ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
+        appendCell(tr, fmtSec(r.elapsedSec));
+        tbody.appendChild(tr);
+      });
+    } catch (err) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 6; td.textContent = `조회 실패: ${err.message}`;
+      tr.appendChild(td); tbody.appendChild(tr);
+    }
+  });
+  $("btn-records-close").addEventListener("click", () => $("records-modal").classList.remove("open"));
+
+  // 관리자 패널
+  function renderAdminRecords() {
+    const filter = $("admin-mode-filter").value;
+    const tbody = $("admin-records-tbody");
+    tbody.innerHTML = "";
+    const rows = filter === "all" ? cachedAdminRecords : cachedAdminRecords.filter((r) => r.mode === filter);
+    rows.forEach((r) => {
+      const tr = document.createElement("tr");
+      appendCell(tr, fmtDate(r.playedAt));
+      appendCell(tr, r.nickname || "-");
+      appendCell(tr, r.email || "-");
+      appendCell(tr, r.subMode || r.mode || "-");
+      appendCell(tr, r.mode === "t33" ? `#${r.rank ?? "-"} / 33` : (r.isWin ? "클리어" : "종료"));
+      appendCell(tr, Number(r.score || 0).toLocaleString());
+      appendCell(tr, r.mode === "t33" ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function loadAdminData() {
+    const uBody = $("admin-users-tbody");
+    uBody.innerHTML = "";
+    const usersSnap = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)));
+    usersSnap.forEach((s) => {
+      const u = s.data();
+      const tr = document.createElement("tr");
+      appendCell(tr, u.nickname || "-");
+      appendCell(tr, u.email || "-");
+      appendCell(tr, u.role === "admin" ? "관리자" : "일반");
+      appendCell(tr, fmtDate(u.createdAt));
+      const hb = u.lastHeartbeatAt?.toMillis ? (Date.now() - u.lastHeartbeatAt.toMillis() < 75000) : false;
+      appendCell(tr, u.activeSessionId ? (hb ? "🟢 접속 중" : "🟡 세션 유지") : "오프라인");
+      uBody.appendChild(tr);
+    });
+    const recSnap = await getDocs(query(collection(db, "playRecords"), orderBy("playedAt", "desc"), limit(200)));
+    cachedAdminRecords = recSnap.docs.map((d) => d.data());
+    renderAdminRecords();
+  }
+
+  $("btn-admin-panel").addEventListener("click", async () => {
+    if (currentProfile?.role !== "admin") return;
+    $("admin-modal").classList.add("open");
+    await loadAdminData().catch((e) => alert(`관리자 조회 실패: ${e.message}`));
+  });
+  $("btn-admin-close").addEventListener("click", () => $("admin-modal").classList.remove("open"));
+  $("tab-admin-users").addEventListener("click", () => {
+    $("tab-admin-users").classList.add("active"); $("tab-admin-records").classList.remove("active");
+    $("admin-users-wrap").style.display = "block"; $("admin-records-wrap").style.display = "none";
+    $("admin-mode-filter").style.display = "none";
+  });
+  $("tab-admin-records").addEventListener("click", () => {
+    $("tab-admin-records").classList.add("active"); $("tab-admin-users").classList.remove("active");
+    $("admin-users-wrap").style.display = "none"; $("admin-records-wrap").style.display = "block";
+    $("admin-mode-filter").style.display = "block";
+  });
+  $("admin-mode-filter").addEventListener("change", renderAdminRecords);
+
+  // 게임 종료 시 호출할 전역 기록 저장 함수 (finishT33Game / finishClassicGame 연결)
+  window.T33Auth = {
+    async savePlayRecord(payload) {
+      const sid = storage.getItem(SESSION_KEY);
+      if (!currentUser || !sessionReady || !sid) return;
+      try {
+        await addDoc(collection(db, "playRecords"), {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          nickname: currentProfile?.nickname || "플레이어",
+          sessionId: sid,
+          mode: payload.mode,
+          subMode: payload.subMode || "",
+          score: Number(payload.score || 0),
+          lines: Number(payload.lines || 0),
+          level: Number(payload.level || 1),
+          rank: payload.rank ?? null,
+          koCount: payload.koCount ?? null,
+          elapsedSec: Number(payload.elapsedSec || 0),
+          isWin: !!payload.isWin,
+          playedAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("플레이 기록 저장 실패:", err);
+      }
+    }
+  };
+
+  handleEmailLinkReturn();
 </script>
 </body>
 </html>
