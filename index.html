@@ -1170,6 +1170,40 @@
   .t33-wide-modal { max-width: 960px; max-height: 86vh; }
   .t33-table td .admin-act-row { display: flex; gap: 4px; align-items: center; }
   .t33-status-dot { font-weight: 800; font-size: 12px; }
+
+  /* ===== 화면 비율/중앙 정렬 & PVP 카드 호버 수정 ===== */
+  html, body { width: 100%; overflow-x: hidden; }
+  #screen-home.active { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+  #screen-home .topbar { width: 100%; gap: 12px; }
+  #screen-home .top-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  #screen-home .home-center {
+    width: 100%; max-width: 1200px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #screen-home .mode-portal-grid {
+    width: 100%; max-width: 1120px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: center; gap: 24px;
+  }
+  .portal-card { position: relative; isolation: isolate; }
+  .portal-card > * { position: relative; z-index: 1; }
+  .portal-card::before { z-index: 0; pointer-events: none; }
+  .portal-card.pvp::after, .portal-card.pvp:hover::after { content: none !important; }
+  .portal-card.pvp::before {
+    background: radial-gradient(circle at 50% 0%, rgba(255, 212, 59, 0.24), transparent 65%) !important;
+  }
+  .portal-card.pvp:hover {
+    background: var(--bg-panel) !important;
+    border-color: rgba(255, 212, 59, 0.85) !important;
+    box-shadow: 0 20px 46px rgba(0, 0, 0, 0.5), 0 0 32px rgba(255, 212, 59, 0.28) !important;
+  }
+  .portal-card.pvp .portal-cta {
+    background: linear-gradient(135deg, #ffd43b, #ff8a3d);
+    color: #1a1204;
+    box-shadow: 0 6px 20px rgba(255, 196, 46, 0.35);
+  }
+  @media (max-width: 1020px) { #screen-home .mode-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { #screen-home .mode-portal-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -1479,7 +1513,9 @@
             <option value="midhigh">AI 중상</option>
             <option value="high">AI 상</option>
           </select>
-          <button class="btn btn-sm" id="btn-pvp-fill-ai">🤖 AI 채우기</button>
+          <button class="btn btn-sm" id="btn-pvp-add-ai">🤖 AI +1명</button>
+          <button class="btn btn-sm" id="btn-pvp-remove-ai">AI -1명</button>
+          <button class="btn btn-sm" id="btn-pvp-fill-ai">🤖 AI 일괄 채우기</button>
           <button class="btn btn-sm" id="btn-pvp-clear-ai">AI 비우기</button>
           <button class="btn btn-sm" id="btn-pvp-balance-teams" style="display:none;">⚖ 팀 밸런스</button>
         </div>
@@ -4077,10 +4113,13 @@ const app = {
         if (this.fireworkTimer >= 1.8) { this.fireworkTimer = 0; this.fx.spawnSideFireworks(1); }
       }
       this.pvpLastBoardSent += dt;
-      if (this.pvpBoardDirty && this.pvpLastBoardSent >= 0.55) {
+      const rtdbOn = !!window.T33PVP?.isRtdbActive?.();
+      const dirtyGap = rtdbOn ? 0.12 : 0.55;
+      const idleGap = rtdbOn ? 0.9 : 1.6;
+      if (this.pvpBoardDirty && this.pvpLastBoardSent >= dirtyGap) {
         this.pvpLastBoardSent = 0; this.pvpBoardDirty = false;
         window.T33PVP?.pushMyState?.(this.getMyPvpSnapshot());
-      } else if (this.pvpLastBoardSent >= 1.6) {
+      } else if (this.pvpLastBoardSent >= idleGap) {
         this.pvpLastBoardSent = 0;
         window.T33PVP?.pushMyState?.(this.getMyPvpSnapshot());
       }
@@ -5115,10 +5154,17 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, runTransaction,
     collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp, Timestamp
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  import {
+    getDatabase, ref as rtdbRef, set as rtdbSet, update as rtdbUpdate,
+    remove as rtdbRemove, push as rtdbPush, onValue as rtdbOnValue,
+    onChildAdded as rtdbOnChildAdded, onDisconnect as rtdbOnDisconnect,
+    serverTimestamp as rtdbServerTimestamp
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDdnAcZxTbxgZpJGv7FbXoMVKp_JO5wcVg",
     authDomain: "tetris33-alvin7177.firebaseapp.com",
+    databaseURL: "https://tetris33-alvin7177-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "tetris33-alvin7177",
     storageBucket: "tetris33-alvin7177.firebasestorage.app",
     messagingSenderId: "222586150687",
@@ -5129,6 +5175,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   const fbApp = initializeApp(firebaseConfig);
   const auth = getAuth(fbApp);
   const db = getFirestore(fbApp);
+  const rtdb = firebaseConfig.databaseURL ? getDatabase(fbApp) : null;
 
   const persistenceReady = setPersistence(auth, browserSessionPersistence).catch((err) => {
     console.warn("[T33Auth] 세션 지속성 설정 실패:", err?.code, err);
@@ -5636,6 +5683,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     await Promise.all(pSnap.docs.map((d) => deleteDoc(d.ref)));
     const aSnap = await getDocs(collection(db, "pvpRooms", roomId, "attacks"));
     await Promise.all(aSnap.docs.map((d) => deleteDoc(d.ref)));
+    if (rtdb) await rtdbRemove(rtdbRef(rtdb, `pvpLive/${roomId}`)).catch(() => {});
     await deleteDoc(doc(db, "pvpRooms", roomId));
   }
 
@@ -6087,6 +6135,20 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         updatedAt: serverTimestamp()
       };
     }
+    toLivePayload() {
+      return {
+        board: this.encodeBoard(),
+        alive: this.alive,
+        koCount: this.koCount,
+        badgeBits: this.badgeBits,
+        badges: this.badges,
+        danger: this.getDanger(),
+        pendingLines: this.pendingGarbage.reduce((s, g) => s + g.lines, 0),
+        lastAttackerUid: this.lastAttackerUid || null,
+        matchRound: Number(PVP.roomData?.matchRound || 1),
+        updatedAt: rtdbServerTimestamp()
+      };
+    }
   }
 
   function genRoomCode() {
@@ -6105,6 +6167,10 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     roomUnsub: null,
     playersUnsub: null,
     attacksUnsub: null,
+    liveStatesMap: {},
+    liveStatesUnsub: null,
+    rtdbAttacksUnsub: null,
+    myDisconnectRef: null,
     matchStartedLocally: false,
     handledAttackIds: new Set(),
     hostAiBots: {},
@@ -6141,10 +6207,41 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       this.matchStartedLocally = false;
     },
     stopLobbyWatch() { if (this.lobbyUnsub) { this.lobbyUnsub(); this.lobbyUnsub = null; } },
+    isRtdbActive() { return !!rtdb; },
+    stopLiveWatch() {
+      if (this.liveStatesUnsub) { this.liveStatesUnsub(); this.liveStatesUnsub = null; }
+      if (this.rtdbAttacksUnsub) { this.rtdbAttacksUnsub(); this.rtdbAttacksUnsub = null; }
+      if (this.myDisconnectRef) { this.myDisconnectRef.cancel().catch(() => {}); this.myDisconnectRef = null; }
+      this.liveStatesMap = {};
+    },
+    buildMergedPlayers() {
+      const curRound = Number(this.roomData?.matchRound || 1);
+      return this.players.map((p) => {
+        const live = this.isRtdbActive() ? this.liveStatesMap[p.uid] : null;
+        const src = (live && Number(live.matchRound || 0) === curRound) ? live : p;
+        const validRound = Number(src.matchRound || 0) >= curRound;
+        if (!validRound) {
+          return { ...p, alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0, targetingUid: null, lastAttackerUid: null };
+        }
+        return {
+          ...p,
+          alive: src.alive !== false,
+          board: src.board || "",
+          koCount: src.koCount || 0,
+          badgeBits: src.badgeBits || 0,
+          badges: src.badges || 0,
+          danger: src.danger || 0,
+          pendingLines: src.pendingLines || 0,
+          targetingUid: src.targetingUid || null,
+          lastAttackerUid: src.lastAttackerUid || null
+        };
+      });
+    },
     stopRoomWatch() {
       if (this.roomUnsub) { this.roomUnsub(); this.roomUnsub = null; }
       if (this.playersUnsub) { this.playersUnsub(); this.playersUnsub = null; }
       if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
+      this.stopLiveWatch();
     },
     openLobby() {
       if (!this.requireLogin()) return;
@@ -6369,13 +6466,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         if (this.roomData?.status === "playing" && !this.matchStartedLocally) {
           this.launchLocalMatch();
         } else if (this.matchStartedLocally && window.app?.gameMode === "pvp") {
-          const curRound = Number(this.roomData?.matchRound || 1);
-          const roundSafePlayers = this.players.map((p) => (
-            (p.matchRound ?? 0) < curRound
-              ? { ...p, alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0, lastAttackerUid: null }
-              : p
-          ));
-          window.app.syncPvpOpponents(roundSafePlayers);
+          window.app.syncPvpOpponents(this.buildMergedPlayers());
           // Host checks AI KOs from updated player states
           if (this.isHost()) this.checkHostAiKOs();
         }
@@ -6557,6 +6648,36 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         .catch((e) => this.setRoomMsg(e.message, true));
       this.setRoomMsg(`AI ${aiDocs.length}명을 비웠습니다.`);
     },
+    async addOneAI() {
+      if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.status !== "waiting") return;
+      const rm = this.roomData;
+      if (this.players.length >= rm.maxPlayers) { this.setRoomMsg("이미 정원이 가득 찼습니다."); return; }
+      const used = new Set(this.players.map((p) => p.uid));
+      let aiIdx = 0;
+      while (used.has(`ai_${aiIdx}`)) aiIdx++;
+      const aiUid = `ai_${aiIdx}`;
+      const aCnt = this.players.filter((p) => p.team === "A").length;
+      const bCnt = this.players.filter((p) => p.team === "B").length;
+      const team = rm.mode === "team" ? (aCnt <= bCnt ? "A" : "B") : null;
+      const name = PVP_AI_NAMES[aiIdx % PVP_AI_NAMES.length];
+      await setDoc(doc(db, "pvpRooms", this.roomId, "players", aiUid), {
+        uid: aiUid, name, isAI: true, diffKey: rm.difficulty || "mid", team,
+        ready: true, slot: 50 + aiIdx, alive: true, board: "", koCount: 0,
+        badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
+        targetingUid: null, lastAttackerUid: null,
+        joinedAt: serverTimestamp(), updatedAt: serverTimestamp()
+      }).catch((e) => this.setRoomMsg(e.message, true));
+      this.setRoomMsg(`AI 1명(${name})을 추가했습니다.`, false, true);
+    },
+    async removeOneAI() {
+      if (!this.isHost() || !this.roomId || this.roomData?.status !== "waiting") return;
+      const aiDocs = this.players.filter((p) => p.isAI)
+        .sort((a, b) => (parseInt(String(b.uid).replace("ai_", ""), 10) || 0) - (parseInt(String(a.uid).replace("ai_", ""), 10) || 0));
+      if (!aiDocs.length) { this.setRoomMsg("제거할 AI가 없습니다."); return; }
+      await deleteDoc(doc(db, "pvpRooms", this.roomId, "players", aiDocs[0].uid))
+        .catch((e) => this.setRoomMsg(e.message, true));
+      this.setRoomMsg(`AI 1명(${aiDocs[0].name})을 제거했습니다.`);
+    },
     async updateHostSettings() {
       if (!this.isHost() || !this.roomId || this.roomData?.status !== "waiting") return;
       await updateDoc(doc(db, "pvpRooms", this.roomId), {
@@ -6603,6 +6724,29 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
           targetingUid: null, lastAttackerUid: null, matchRound: nextRound, updatedAt: serverTimestamp()
         })));
+        if (this.isRtdbActive()) {
+          const initialStates = {};
+          this.players.forEach((p) => {
+            initialStates[p.uid] = {
+              alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0,
+              danger: 0, pendingLines: 0, targetingUid: null, lastAttackerUid: null,
+              matchRound: nextRound, updatedAt: rtdbServerTimestamp()
+            };
+          });
+          try {
+            await rtdbSet(rtdbRef(rtdb, `pvpLive/${this.roomId}/hostUid`), currentUser.uid);
+            await rtdbSet(rtdbRef(rtdb, `pvpLive/${this.roomId}`), {
+              hostUid: currentUser.uid,
+              matchRound: nextRound,
+              status: "playing",
+              attacks: null,
+              states: initialStates,
+              updatedAt: rtdbServerTimestamp()
+            });
+          } catch (rtdbErr) {
+            console.warn("[T33RTDB] 경기 초기화 오류(규칙 게시 여부 확인 필요):", rtdbErr?.code, rtdbErr);
+          }
+        }
         await updateDoc(doc(db, "pvpRooms", this.roomId), {
           status: "playing",
           matchRound: nextRound,
@@ -6641,7 +6785,16 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
         targetingUid: null, lastAttackerUid: null, matchRound: curRound
       }));
-      this.startAttacksWatch();
+      if (this.isRtdbActive()) {
+        this.startLiveWatch();
+        rtdbUpdate(rtdbRef(rtdb, `pvpLive/${this.roomId}/states/${currentUser.uid}`), {
+          alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0,
+          danger: 0, pendingLines: 0, targetingUid: null, lastAttackerUid: null,
+          matchRound: curRound, updatedAt: rtdbServerTimestamp()
+        }).catch(() => {});
+      } else {
+        this.startAttacksWatch();
+      }
       window.app?.startPvpGame?.({
         roomCode: this.roomData.code || this.roomId,
         mode: this.roomData.mode,
@@ -6650,6 +6803,44 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         matchRound: curRound,
         players: freshPlayers
       });
+    },
+    startLiveWatch() {
+      this.stopLiveWatch();
+      if (!this.roomId || !currentUser || !this.isRtdbActive()) {
+        this.startAttacksWatch();
+        return;
+      }
+      const curRound = Number(this.roomData?.matchRound || 1);
+      const statesRef = rtdbRef(rtdb, `pvpLive/${this.roomId}/states`);
+      this.liveStatesUnsub = rtdbOnValue(statesRef, (snap) => {
+        this.liveStatesMap = snap.val() || {};
+        if (this.matchStartedLocally && window.app?.gameMode === "pvp") {
+          window.app.syncPvpOpponents(this.buildMergedPlayers());
+          if (this.isHost()) this.checkHostAiKOs();
+        }
+      }, (err) => console.warn("[T33RTDB] states 오류:", err));
+
+      const attacksRef = rtdbRef(rtdb, `pvpLive/${this.roomId}/attacks`);
+      this.rtdbAttacksUnsub = rtdbOnChildAdded(attacksRef, (snap) => {
+        const id = snap.key;
+        if (!id || this.handledAttackIds.has(id)) return;
+        const data = snap.val();
+        if (!data || Number(data.round || 0) !== curRound) return;
+        if (data.toUid === currentUser?.uid) {
+          this.handledAttackIds.add(id);
+          window.app?.onPvpAttackIncoming?.(data.lines, data.fromUid);
+          rtdbRemove(rtdbRef(rtdb, `pvpLive/${this.roomId}/attacks/${id}`)).catch(() => {});
+        } else if (this.isHost() && this.hostAiBots[data.toUid]) {
+          this.handledAttackIds.add(id);
+          const gDelay = window.app?.getPhaseGarbageDelay?.() || 5.0;
+          this.hostAiBots[data.toUid].receiveGarbage(data.lines, gDelay, data.fromUid);
+          rtdbRemove(rtdbRef(rtdb, `pvpLive/${this.roomId}/attacks/${id}`)).catch(() => {});
+        }
+      }, (err) => console.warn("[T33RTDB] attacks 오류:", err));
+
+      const myStateRef = rtdbRef(rtdb, `pvpLive/${this.roomId}/states/${currentUser.uid}`);
+      this.myDisconnectRef = rtdbOnDisconnect(myStateRef);
+      this.myDisconnectRef.update({ alive: false, matchRound: curRound, updatedAt: rtdbServerTimestamp() }).catch(() => {});
     },
     startAttacksWatch() {
       if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
@@ -6679,36 +6870,60 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       if (!this.roomId || !currentUser || !toUid) return;
       const clamped = Math.max(1, Math.min(20, Math.round(lines || 0)));
       if (clamped < 1) return;
+      const curRound = Number(this.roomData?.matchRound || 1);
       if (fromAiBot) {
         if (!this.isHost()) return;
-        // Host-to-host AI attack handled in memory immediately for zero latency & lower writes
         if (this.hostAiBots[toUid]) {
           const gDelay = window.app?.getPhaseGarbageDelay?.() || 5.0;
           this.hostAiBots[toUid].receiveGarbage(clamped, gDelay, fromAiBot.uid);
           return;
         }
-        addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
-          fromUid: fromAiBot.uid, fromIsAI: true, fromName: fromAiBot.name,
-          toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
-        }).catch(() => {});
+        if (this.isRtdbActive()) {
+          rtdbPush(rtdbRef(rtdb, `pvpLive/${this.roomId}/attacks`), {
+            fromUid: fromAiBot.uid, fromIsAI: true, fromName: fromAiBot.name,
+            toUid, lines: clamped, round: curRound, createdAt: rtdbServerTimestamp()
+          }).catch((e) => console.warn("[T33RTDB] AI 공격 전송 실패:", e?.code, e));
+        } else {
+          addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
+            fromUid: fromAiBot.uid, fromIsAI: true, fromName: fromAiBot.name,
+            toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
+          }).catch(() => {});
+        }
       } else {
-        addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
-          fromUid: currentUser.uid, fromIsAI: false, fromName: currentProfile?.nickname || "플레이어",
-          toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
-        }).catch((e) => console.warn("[T33PVP] 공격 전송 실패:", e?.code, e));
+        if (this.isRtdbActive()) {
+          rtdbPush(rtdbRef(rtdb, `pvpLive/${this.roomId}/attacks`), {
+            fromUid: currentUser.uid, fromIsAI: false, fromName: currentProfile?.nickname || "플레이어",
+            toUid, lines: clamped, round: curRound, createdAt: rtdbServerTimestamp()
+          }).catch((e) => console.warn("[T33RTDB] 공격 전송 실패:", e?.code, e));
+        } else {
+          addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
+            fromUid: currentUser.uid, fromIsAI: false, fromName: currentProfile?.nickname || "플레이어",
+            toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
+          }).catch((e) => console.warn("[T33PVP] 공격 전송 실패:", e?.code, e));
+        }
       }
     },
     pushMyState(snapshot) {
       if (!this.roomId || !currentUser || !snapshot) return;
-      updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
-        ...snapshot,
-        matchRound: Number(this.roomData?.matchRound || 1),
-        updatedAt: serverTimestamp()
-      }).catch(() => {});
+      const curRound = Number(this.roomData?.matchRound || 1);
+      if (this.isRtdbActive()) {
+        rtdbUpdate(rtdbRef(rtdb, `pvpLive/${this.roomId}/states/${currentUser.uid}`), {
+          ...snapshot,
+          matchRound: curRound,
+          updatedAt: rtdbServerTimestamp()
+        }).catch(() => {});
+      } else {
+        updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
+          ...snapshot,
+          matchRound: curRound,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
     },
     checkHostAiKOs() {
       if (!this.isHost()) return;
-      for (const p of this.players) {
+      const merged = this.buildMergedPlayers();
+      for (const p of merged) {
         if (p.alive === false && p.lastAttackerUid && this.hostAiBots[p.lastAttackerUid] && !this.hostAiCountedKOs.has(p.uid)) {
           this.hostAiCountedKOs.add(p.uid);
           const bot = this.hostAiBots[p.lastAttackerUid];
@@ -6725,7 +6940,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       const bots = Object.values(this.hostAiBots);
       if (!bots.length) return;
       const speedScale = phase === 3 ? 1.75 : phase === 2 ? 1.32 : 1.0;
-      const alivePool = this.players.filter((p) => p.alive !== false);
+      const alivePool = this.buildMergedPlayers().filter((p) => p.alive !== false);
       for (const bot of bots) {
         if (!bot.alive) continue;
         bot.step(
@@ -6737,13 +6952,30 @@ window.addEventListener('DOMContentLoaded', () => app.init());
             this.sendAttack(tgt.uid, lines, att);
           },
           (deadBot) => {
-            updateDoc(doc(db, "pvpRooms", this.roomId, "players", deadBot.uid), deadBot.toSyncPayload()).catch(() => {});
+            if (this.isRtdbActive()) {
+              rtdbUpdate(rtdbRef(rtdb, `pvpLive/${this.roomId}/states/${deadBot.uid}`), deadBot.toLivePayload()).catch(() => {});
+            } else {
+              updateDoc(doc(db, "pvpRooms", this.roomId, "players", deadBot.uid), deadBot.toSyncPayload()).catch(() => {});
+            }
           }
         );
       }
-      // Round-robin batched sync (up to 4 dirty bots per 0.8s tick -> gentle Firestore writes!)
       this.hostAiPushTimer += dt;
-      if (this.hostAiPushTimer >= 0.8) {
+      if (this.isRtdbActive()) {
+        if (this.hostAiPushTimer >= 0.15) {
+          this.hostAiPushTimer = 0;
+          const batch = {};
+          for (const b of bots) {
+            if (b.alive && b.dirty) {
+              b.dirty = false;
+              batch[b.uid] = b.toLivePayload();
+            }
+          }
+          if (Object.keys(batch).length > 0) {
+            rtdbUpdate(rtdbRef(rtdb, `pvpLive/${this.roomId}/states`), batch).catch(() => {});
+          }
+        }
+      } else if (this.hostAiPushTimer >= 0.8) {
         this.hostAiPushTimer = 0;
         let sent = 0;
         for (let i = 0; i < bots.length && sent < 4; i++) {
@@ -6776,6 +7008,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       if (!this.roomId) { window.app?.showScreen?.("pvp-lobby"); this.watchPublicRooms(); return; }
       if (wasAlive) this.pushMyState({ alive: false });
       this.matchStartedLocally = false;
+      this.stopLiveWatch();
       if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
       if (this.isHost() && this.roomData?.status !== "waiting") {
         await updateDoc(doc(db, "pvpRooms", this.roomId), {
@@ -6807,6 +7040,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
             await deleteDoc(doc(db, "pvpRooms", rid, "players", currentUser.uid)).catch(() => {});
             if (wasHost && otherHumans.length > 0) {
               const nextHost = otherHumans[0];
+              if (rtdb) {
+                await rtdbSet(rtdbRef(rtdb, `pvpLive/${rid}/hostUid`), nextHost.uid).catch(() => {});
+              }
               await updateDoc(doc(db, "pvpRooms", rid), {
                 hostUid: nextHost.uid,
                 hostName: nextHost.name || "방장",
@@ -6879,6 +7115,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   });
   $("btn-pvp-ready").addEventListener("click", () => PVP.toggleReady());
   $("btn-pvp-start").addEventListener("click", () => PVP.startMatchAsHost());
+  $("btn-pvp-add-ai").addEventListener("click", () => PVP.addOneAI());
+  $("btn-pvp-remove-ai").addEventListener("click", () => PVP.removeOneAI());
   $("btn-pvp-fill-ai").addEventListener("click", () => PVP.fillAI());
   $("btn-pvp-clear-ai").addEventListener("click", () => PVP.clearAI());
   $("btn-pvp-balance-teams").addEventListener("click", () => PVP.balanceTeams());
