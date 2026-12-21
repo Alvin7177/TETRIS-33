@@ -1032,6 +1032,144 @@
   .t33-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
   .t33-table th, .t33-table td { padding: 9px 10px; border-bottom: 1px solid rgba(120,170,255,0.14); white-space: nowrap; }
   .t33-table th { position: sticky; top: 0; background: #101936; color: #8cf3ff; font-weight: 800; }
+
+  /* ==================== INTEGRATED PVP / GUEST / ADMIN v2 ==================== */
+  .home-center { max-width: 1180px; }
+  .mode-portal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 1120px;
+    width: 100%;
+  }
+  .portal-card.pvp::before {
+    background: linear-gradient(90deg, #ffd43b, #ff3b8d, #00e5ff);
+  }
+  .portal-card.pvp:hover {
+    border-color: rgba(255, 212, 59, 0.72);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(255, 212, 59, 0.25);
+  }
+  .portal-card.pvp .portal-tag { color: #ffd43b; background: rgba(255, 212, 59, 0.14); border: 1px solid rgba(255, 212, 59, 0.35); }
+  .portal-card.pvp .portal-chip { border-color: rgba(255, 212, 59, 0.32); color: #ffe88a; background: rgba(255, 212, 59, 0.08); }
+  .portal-card.pvp .portal-cta { color: #ffd43b; }
+  @media (max-width: 1020px) {
+    .mode-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .mode-portal-grid { grid-template-columns: 1fr; }
+  }
+
+  /* PVP Lobby & Room */
+  .pvp-grid-2 { display: grid; grid-template-columns: minmax(290px, 370px) 1fr; gap: 16px; }
+  @media (max-width: 900px) { .pvp-grid-2 { grid-template-columns: 1fr; } }
+  .pvp-form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .pvp-form-row label { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+  .pvp-form-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pvp-input, .pvp-select {
+    width: 100%; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: rgba(6, 11, 26, 0.92); color: var(--text-main);
+    font-family: inherit; font-size: 13.5px;
+    user-select: text; -webkit-user-select: text;
+  }
+  .pvp-input:focus, .pvp-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(0,229,255,0.25); }
+  .pvp-checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-main); cursor: pointer; }
+  .pvp-checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .pvp-room-list { display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; padding-right: 4px; }
+  .pvp-room-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(9, 15, 34, 0.85); border: 1px solid rgba(120,170,255,0.24);
+    transition: transform .15s, border-color .15s;
+  }
+  .pvp-room-card:hover { border-color: rgba(0,229,255,0.55); transform: translateY(-1px); }
+  .pvp-room-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .pvp-room-title { font-weight: 800; font-size: 14.5px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pvp-room-sub { font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pvp-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    border: 1px solid rgba(120,170,255,0.3); background: rgba(20,34,70,0.75); color: #b7d7ff;
+  }
+  .pvp-badge.solo { border-color: rgba(0,229,255,0.45); color: #7ef3ff; background: rgba(0,229,255,0.12); }
+  .pvp-badge.team { border-color: rgba(255,59,141,0.48); color: #ff99c5; background: rgba(255,59,141,0.12); }
+  .pvp-badge.team-a { border-color: rgba(0,229,255,0.6); color: #7ef3ff; background: rgba(0,150,255,0.2); }
+  .pvp-badge.team-b { border-color: rgba(255,59,141,0.6); color: #ff99c5; background: rgba(255,59,141,0.2); }
+  .pvp-badge.host { border-color: rgba(255,212,59,0.6); color: #ffd43b; background: rgba(255,212,59,0.14); }
+  .pvp-badge.ai { border-color: rgba(180,120,255,0.5); color: #d5b2ff; background: rgba(140,80,255,0.14); }
+  .pvp-badge.ready { border-color: rgba(46,229,157,0.55); color: #6effc8; background: rgba(46,229,157,0.12); }
+  .pvp-badge.ban { border-color: rgba(255,59,92,0.6); color: #ff8aa0; background: rgba(255,59,92,0.16); }
+
+  .pvp-code-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 10px;
+    border: 1px dashed rgba(255,212,59,0.65); background: rgba(255,212,59,0.12);
+    color: #ffd43b; font-weight: 900; letter-spacing: 0.14em; font-size: 14px;
+    cursor: pointer; user-select: text; -webkit-user-select: text;
+  }
+  .pvp-code-pill:hover { background: rgba(255,212,59,0.22); }
+  .pvp-players-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+    max-height: 46vh; overflow: auto; padding-right: 4px;
+  }
+  .pvp-teams-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 780px) { .pvp-teams-split { grid-template-columns: 1fr; } }
+  .pvp-team-col {
+    border-radius: 12px; padding: 10px;
+    background: rgba(7, 12, 28, 0.72); border: 1px solid var(--border-soft);
+    display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto;
+  }
+  .pvp-team-col.team-a { border-color: rgba(0,229,255,0.42); }
+  .pvp-team-col.team-b { border-color: rgba(255,59,141,0.42); }
+  .pvp-team-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 900; padding-bottom: 6px; border-bottom: 1px solid rgba(120,170,255,0.18);
+  }
+  .pvp-player-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 10px;
+    background: rgba(18, 28, 58, 0.85); border: 1px solid rgba(120,170,255,0.2);
+  }
+  .pvp-player-item.is-me { border-color: rgba(0,229,255,0.72); box-shadow: inset 0 0 12px rgba(0,229,255,0.14); }
+  .pvp-player-item.is-ai { background: rgba(24, 18, 48, 0.82); border-color: rgba(160,120,255,0.24); }
+  .pvp-player-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .pvp-player-name { font-size: 13px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pvp-player-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pvp-player-acts { display: flex; gap: 4px; flex-shrink: 0; }
+  .pvp-mini-btn {
+    padding: 3px 7px; font-size: 11px; font-weight: 800; border-radius: 6px;
+    border: 1px solid rgba(120,170,255,0.3); background: rgba(12,20,44,0.9);
+    color: var(--text-main); cursor: pointer;
+  }
+  .pvp-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pvp-mini-btn.danger:hover { border-color: #ff3b5c; color: #ff8aa0; }
+  .pvp-room-controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding-top: 12px; margin-top: 12px; border-top: 1px solid rgba(120,170,255,0.2);
+  }
+  .pvp-status-msg { min-height: 18px; font-size: 12.5px; color: #8cf3ff; line-height: 1.4; }
+  .pvp-status-msg.err { color: #ff8aa0; }
+  .pvp-status-msg.ok { color: #2ee59d; }
+
+  /* PVP In-game overrides (reuses mode-t33 arena) */
+  body.mode-pvp #btn-game-pause,
+  body.mode-pvp #btn-game-restart { display: none !important; }
+  .pvp-team-hud { display: none; }
+  body.mode-pvp.pvp-is-team .pvp-team-hud { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(10,16,38,0.86); border: 1px solid rgba(120,170,255,0.3); }
+  .pvp-team-hud .ta { color: #4ceeff; }
+  .pvp-team-hud .tb { color: #ff7ab5; }
+  .ai-slot.team-a { border-color: rgba(0,229,255,0.55) !important; }
+  .ai-slot.team-b { border-color: rgba(255,59,141,0.55) !important; }
+  .ai-slot.is-ally { opacity: 0.88; cursor: default !important; }
+  .ai-slot .ai-tag-mini {
+    position: absolute; top: 2px; right: 2px; font-size: 8px; font-weight: 900;
+    padding: 1px 3px; border-radius: 4px; background: rgba(0,0,0,0.68); color: #fff; z-index: 3; pointer-events: none;
+  }
+  .ai-slot .ai-tag-mini.ta { color: #56f0ff; }
+  .ai-slot .ai-tag-mini.tb { color: #ff85bc; }
+
+  /* Admin modal extra width & actions */
+  .t33-wide-modal { max-width: 960px; max-height: 86vh; }
+  .t33-table td .admin-act-row { display: flex; gap: 4px; align-items: center; }
+  .t33-status-dot { font-weight: 800; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -1101,10 +1239,25 @@
         </div>
         <div class="portal-cta">배틀 로비 입장하기 →</div>
       </div>
+      <div class="portal-card pvp" id="portal-pvp" role="button" tabindex="0">
+        <div class="portal-head">
+          <span class="portal-tag">ONLINE · MULTIPLAYER</span>
+          <span class="portal-emoji">⚔️</span>
+        </div>
+        <h2>PVP 멀티플레이</h2>
+        <p>이메일 로그인 유저끼리 실시간 대전! 개인전(최대 33인)과 팀전(16 vs 16) 및 AI 빈자리 채우기 지원.</p>
+        <div class="portal-chips">
+          <span class="portal-chip">개인전 33인</span>
+          <span class="portal-chip">팀전 16v16</span>
+          <span class="portal-chip">방 코드</span>
+          <span class="portal-chip">AI 채우기</span>
+        </div>
+        <div class="portal-cta">PVP 로비 입장하기 →</div>
+      </div>
     </div>
 
     <div class="home-footer">
-      <span class="chip">📶 3단계 예정: 동일 Wi-Fi 최대 33인 멀티플레이</span>
+      <span class="chip">⚔️ 게스트: 일반·AI 플레이 가능 / PVP·기록 저장: 이메일 로그인</span>
     </div>
   </main>
 </section>
@@ -1205,12 +1358,172 @@
   </div>
 </section>
 
+
+<!-- ==================== PVP LOBBY SCREEN ==================== -->
+<section id="screen-pvp-lobby" class="screen">
+  <header class="topbar">
+    <button class="btn" id="btn-pvp-lobby-back">← 메인으로</button>
+    <div class="top-actions">
+      <span id="pvp-lobby-user-pill" class="chip" style="display:none;"></span>
+      <button class="btn btn-sm" id="btn-pvp-refresh">↻ 새로고침</button>
+      <button class="btn" id="btn-sound-pvp-lobby">🔊 볼륨 설정</button>
+    </div>
+  </header>
+
+  <div class="lobby-wrap">
+    <div class="lobby-header">
+      <div class="lobby-title">
+        <h2>⚔️ PVP 멀티플레이 로비</h2>
+        <p>개인전(최대 33명) 또는 팀전(16 vs 16, 최대 32명) 방을 만들거나 방 코드로 입장하세요.</p>
+      </div>
+    </div>
+
+    <div class="pvp-grid-2">
+      <div class="panel-box">
+        <h3>➕ 새 방 만들기</h3>
+        <form id="pvp-create-form">
+          <div class="pvp-form-row">
+            <label for="pvp-room-name">방 이름</label>
+            <input type="text" id="pvp-room-name" class="pvp-input" maxlength="24" placeholder="예: 초보 환영 33인전" required />
+          </div>
+          <div class="pvp-form-row">
+            <label for="pvp-room-mode">게임 모드</label>
+            <select id="pvp-room-mode" class="pvp-select">
+              <option value="solo">개인전 (최대 33명)</option>
+              <option value="team">팀전 16 vs 16 (최대 32명)</option>
+            </select>
+          </div>
+          <div class="pvp-form-row">
+            <label for="pvp-room-max">최대 인원</label>
+            <input type="number" id="pvp-room-max" class="pvp-input" min="2" max="33" value="33" />
+          </div>
+          <div class="pvp-form-row">
+            <label for="pvp-room-diff">AI 난이도 (빈자리 AI 채우기용)</label>
+            <select id="pvp-room-diff" class="pvp-select">
+              <option value="low">하 (입문)</option>
+              <option value="midlow">중하</option>
+              <option value="mid" selected>중 (기본)</option>
+              <option value="midhigh">중상</option>
+              <option value="high">상 (지옥)</option>
+            </select>
+          </div>
+          <div class="pvp-form-row">
+            <label class="pvp-checkbox-row">
+              <input type="checkbox" id="pvp-room-public" checked />
+              <span>공개 방 목록에 표시</span>
+            </label>
+            <label class="pvp-checkbox-row">
+              <input type="checkbox" id="pvp-room-aifill" checked />
+              <span>시작 시 빈자리를 AI로 자동 채우기</span>
+            </label>
+          </div>
+          <div id="pvp-create-msg" class="pvp-status-msg"></div>
+          <button type="submit" class="btn btn-battle btn-lg" id="btn-pvp-create" style="width:100%; margin-top:6px;">방 생성 &amp; 입장</button>
+        </form>
+      </div>
+
+      <div class="panel-box" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <h3>🔑 방 코드로 입장</h3>
+          <form id="pvp-join-code-form" class="pvp-form-inline" style="margin-top:8px;">
+            <input type="text" id="pvp-join-code-input" class="pvp-input" placeholder="6자리 방 코드 (예: AB3K7Q)" maxlength="8" style="flex:1; text-transform:uppercase; letter-spacing:0.12em;" required />
+            <button type="submit" class="btn btn-primary" id="btn-pvp-join-code">입장</button>
+          </form>
+          <div id="pvp-join-msg" class="pvp-status-msg" style="margin-top:6px;"></div>
+        </div>
+
+        <div style="border-top:1px solid rgba(120,170,255,0.2); padding-top:12px; flex:1; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0;">🌐 공개 대기방 목록</h3>
+            <span id="pvp-room-count" class="sub" style="font-size:12px; color:var(--text-dim);">0개</span>
+          </div>
+          <div id="pvp-room-list" class="pvp-room-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PVP WAITING ROOM SCREEN ==================== -->
+<section id="screen-pvp-room" class="screen">
+  <header class="topbar">
+    <button class="btn btn-danger" id="btn-pvp-room-leave">← 방 나가기</button>
+    <div class="top-actions">
+      <button class="pvp-code-pill" id="btn-pvp-copy-code" title="클릭하여 방 코드 복사">코드: <span id="pvp-room-code-display">------</span> 📋</button>
+      <button class="btn" id="btn-sound-pvp-room">🔊 볼륨 설정</button>
+    </div>
+  </header>
+
+  <div class="lobby-wrap">
+    <div class="lobby-header">
+      <div class="lobby-title">
+        <h2 id="pvp-waiting-title">대기방</h2>
+        <p id="pvp-waiting-sub" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:4px;"></p>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div id="pvp-host-settings" style="display:none; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid rgba(120,170,255,0.18);">
+        <div class="pvp-form-inline" style="gap:10px;">
+          <span style="font-size:12px; font-weight:800; color:#ffd43b;">👑 방장 설정:</span>
+          <label class="pvp-checkbox-row" style="font-size:12px;">
+            <input type="checkbox" id="pvp-set-public" /> 공개방
+          </label>
+          <label class="pvp-checkbox-row" style="font-size:12px;">
+            <input type="checkbox" id="pvp-set-aifill" /> 시작 시 AI 자동 채우기
+          </label>
+          <select id="pvp-set-diff" class="pvp-select" style="width:auto; padding:5px 8px; font-size:12px;">
+            <option value="low">AI 하</option>
+            <option value="midlow">AI 중하</option>
+            <option value="mid">AI 중</option>
+            <option value="midhigh">AI 중상</option>
+            <option value="high">AI 상</option>
+          </select>
+          <button class="btn btn-sm" id="btn-pvp-fill-ai">🤖 AI 채우기</button>
+          <button class="btn btn-sm" id="btn-pvp-clear-ai">AI 비우기</button>
+          <button class="btn btn-sm" id="btn-pvp-balance-teams" style="display:none;">⚖ 팀 밸런스</button>
+        </div>
+      </div>
+
+      <div id="pvp-players-solo-wrap">
+        <div id="pvp-players-grid" class="pvp-players-grid"></div>
+      </div>
+
+      <div id="pvp-players-team-wrap" class="pvp-teams-split" style="display:none;">
+        <div class="pvp-team-col team-a">
+          <div class="pvp-team-head">
+            <span style="color:#4ceeff;">🔵 A팀 (<span id="pvp-count-a">0</span>)</span>
+            <button class="pvp-mini-btn" id="btn-pvp-join-a">A팀 이동</button>
+          </div>
+          <div id="pvp-team-a-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+        <div class="pvp-team-col team-b">
+          <div class="pvp-team-head">
+            <span style="color:#ff7ab5;">🔴 B팀 (<span id="pvp-count-b">0</span>)</span>
+            <button class="pvp-mini-btn" id="btn-pvp-join-b">B팀 이동</button>
+          </div>
+          <div id="pvp-team-b-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="pvp-room-controls">
+        <div id="pvp-room-msg" class="pvp-status-msg"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;">
+          <button class="btn btn-primary btn-lg" id="btn-pvp-ready">✓ 준비 완료</button>
+          <button class="btn btn-battle btn-lg" id="btn-pvp-start" style="display:none;">⚔ 게임 시작!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ==================== GAME SCREEN ==================== -->
 <section id="screen-game" class="screen">
   <header class="game-hud-top">
     <div class="hud-left">
       <button class="btn btn-sm" id="btn-game-exit">← 로비</button>
       <span class="mode-pill" id="hud-mode-label">일반 테트리스</span>
+      <span class="pvp-team-hud" id="pvp-team-hud"><span class="ta" id="pvp-team-a-alive">A 0</span><span>vs</span><span class="tb" id="pvp-team-b-alive">B 0</span></span>
       <span class="bgm-pill" id="hud-bgm-pill">
         <span class="bgm-eq" id="bgm-eq"><i></i><i></i><i></i></span>
         <span id="hud-bgm-name">1단계 BGM</span>
@@ -1382,6 +1695,8 @@
     <div class="result-stats" id="result-stats"></div>
     <div style="display:flex; gap:10px; justify-content:center; margin-top:4px;">
       <button class="btn btn-primary btn-lg" id="btn-result-retry" style="flex:1;">↻ 다시 도전</button>
+      <button class="btn btn-lg" id="btn-result-spectate" style="flex:1; display:none;">👀 관전하기</button>
+      <button class="btn btn-primary btn-lg" id="btn-result-room" style="flex:1; display:none;">대기방으로</button>
       <button class="btn btn-lg" id="btn-result-lobby" style="flex:1;">로비로</button>
     </div>
   </div>
@@ -2879,6 +3194,7 @@ const app = {
   keysDown: new Set(), dasDir: 0, dasTimer: 0, arrTimer: 0, DAS: 0.14, ARR: 0.028, softDrop: false,
   lastTime: 0,
   bgmVol: 0.55, sfxVol: 0.85, masterMuted: false,
+  pvpOpponents: [], pvpOppByUid: {}, pvpModeType: 'solo', pvpMyTeam: null, pvpStartTotal: 33, pvpLastBoardSent: 0, pvpBoardDirty: false, pvpLastAttackerUid: null, pvpSpectating: false, pvpPendingCountedKOs: new Set(), pvpMyUid: null,
 
   init() {
     this.loadVolumes();
@@ -2983,9 +3299,11 @@ const app = {
     document.getElementById('btn-pause-sound').addEventListener('click', () => this.openSoundModal());
     document.getElementById('btn-pause-exit').addEventListener('click', () => this.exitToLobby());
     document.getElementById('btn-result-retry').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.restartGame(); });
+    document.getElementById('btn-result-spectate').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.pvpSpectating = true; });
+    document.getElementById('btn-result-room').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.exitPvpToRoom(); });
     document.getElementById('btn-result-lobby').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.exitToLobby(); });
 
-    ['btn-sound-home', 'btn-sound-classic', 'btn-sound-t33', 'btn-sound-game'].forEach(id => {
+    ['btn-sound-home', 'btn-sound-classic', 'btn-sound-t33', 'btn-sound-pvp-lobby', 'btn-sound-pvp-room', 'btn-sound-game'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => this.openSoundModal());
     });
     const closeSound = () => document.getElementById('sound-modal').classList.remove('open');
@@ -3009,13 +3327,13 @@ const app = {
     });
 
     document.querySelectorAll('.tgt-btn').forEach(btn => {
-      btn.addEventListener('click', () => { if (this.gameMode === 't33') this.setTargetMode(btn.dataset.tgt); });
+      btn.addEventListener('click', () => { if (this.gameMode === 't33' || this.gameMode === 'pvp') this.setTargetMode(btn.dataset.tgt); });
     });
 
     window.addEventListener('keydown', e => this.handleKeyDown(e));
     window.addEventListener('keyup', e => this.handleKeyUp(e));
     const releaseAll = () => { this.keysDown.clear(); this.dasDir = 0; this.dasTimer = 0; this.arrTimer = 0; this.softDrop = false; };
-    const onLeave = () => { releaseAll(); if (this.screen === 'game' && !this.paused) this.togglePause(true); };
+    const onLeave = () => { releaseAll(); if (this.screen === 'game' && !this.paused && this.gameMode !== 'pvp') this.togglePause(true); };
     window.addEventListener('blur', onLeave);
     document.addEventListener('visibilitychange', () => { if (document.hidden) onLeave(); });
     document.querySelectorAll('.touch-btn').forEach(btn => {
@@ -3115,6 +3433,10 @@ const app = {
     this.paused = false; this.ended = false; this.running = true;
     this.dasDir = 0; this.dasTimer = 0; this.arrTimer = 0; this.softDrop = false; this.keysDown.clear();
     this.fx.clear();
+    this.pvpSpectating = false; this.pvpLastAttackerUid = null; this.pvpBoardDirty = true; this.pvpLastBoardSent = 0; this.pvpPendingCountedKOs = new Set();
+    document.getElementById('btn-result-retry').style.display = 'inline-flex';
+    document.getElementById('btn-result-spectate').style.display = 'none';
+    document.getElementById('btn-result-room').style.display = 'none';
     document.body.classList.remove('phase-2', 'phase-3');
     document.getElementById('pulse-vignette').classList.remove('active');
     document.getElementById('board-outer').classList.remove('caution');
@@ -3123,7 +3445,7 @@ const app = {
   },
 
   startClassicGame() {
-    this.sfx.init(); this.gameMode = 'classic'; document.body.classList.remove('mode-t33');
+    this.sfx.init(); this.gameMode = 'classic'; document.body.classList.remove('mode-t33', 'mode-pvp', 'pvp-is-team');
     this.resetCoreState();
     const m = CLASSIC_MODES.find(x => x.id === this.classicModeId) || CLASSIC_MODES[0];
     let label = `일반 · ${m.name}`;
@@ -3138,7 +3460,7 @@ const app = {
   },
 
   startT33Game() {
-    this.sfx.init(); this.gameMode = 't33'; document.body.classList.add('mode-t33');
+    this.sfx.init(); this.gameMode = 't33'; document.body.classList.remove('mode-pvp', 'pvp-is-team'); document.body.classList.add('mode-t33');
     this.resetCoreState();
     document.getElementById('hud-mode-label').textContent = `TETRIS 33 · 난이도 ${DIFF_CONFIGS[this.t33DiffKey].label}`;
     document.getElementById('stat-attackers-t33').style.display = 'block';
@@ -3170,15 +3492,32 @@ const app = {
 
   restartGame() { if (this.gameMode === 't33') this.startT33Game(); else this.startClassicGame(); },
   exitToLobby() {
-    this.running = false; this.paused = false; this.bgm.stopImmediately(); this.fx.clear();
-    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33');
+    const wasPvp = this.gameMode === 'pvp';
+    const wasAlive = this.running && !this.ended;
+    this.running = false; this.paused = false; this.ended = true; this.pvpSpectating = false;
+    this.bgm.stopImmediately(); this.fx.clear();
+    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp', 'pvp-is-team');
     document.getElementById('pulse-vignette').classList.remove('active');
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('result-modal').classList.remove('open');
+    if (wasPvp) {
+      window.T33PVP?.leaveMatchToLobby?.(wasAlive);
+      return;
+    }
     this.showScreen(this.gameMode === 't33' ? 't33-lobby' : 'classic-lobby');
   },
+  exitPvpToRoom() {
+    const wasAlive = this.running && !this.ended;
+    this.running = false; this.paused = false; this.ended = true; this.pvpSpectating = false;
+    this.bgm.stopImmediately(); this.fx.clear();
+    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp', 'pvp-is-team');
+    document.getElementById('pulse-vignette').classList.remove('active');
+    document.getElementById('pause-modal').classList.remove('open');
+    document.getElementById('result-modal').classList.remove('open');
+    window.T33PVP?.returnToRoomFromMatch?.(wasAlive);
+  },
   togglePause(forceVal = null) {
-    if (!this.running || this.ended) return;
+    if (!this.running || this.ended || this.gameMode === 'pvp') return;
     const next = forceVal !== null ? forceVal : !this.paused;
     this.paused = next;
     document.getElementById('pause-modal').classList.toggle('open', next);
@@ -3349,7 +3688,7 @@ const app = {
         if (this.classicModeId === 'sprint' && this.lines >= this.classicSubOpt) { this.finishClassicGame(true); return; }
       }
 
-      if (this.gameMode === 't33') {
+      if (this.gameMode === 't33' || this.gameMode === 'pvp') {
         let baseAtk = tspinType === 'tspin' ? ([0, 2, 4, 6][cleared] || 0)
           : tspinType === 'mini' ? ([0, 0, 1][cleared] || 0)
           : ([0, 0, 1, 2, 4][cleared] || 0);
@@ -3374,7 +3713,7 @@ const app = {
     } else {
       this.combo = 0;
       if (tspinType !== 'none') { this.score += (tspinType === 'tspin' ? 400 : 100) * this.level; this.sfx.playTSpin(); }
-      if (this.gameMode === 't33') {
+      if (this.gameMode === 't33' || this.gameMode === 'pvp') {
         let rise = 0;
         while (this.pendingGarbage.length > 0 && this.pendingGarbage[0].timer <= 0) rise += this.pendingGarbage.shift().lines;
         if (rise > 0) { this.applyPlayerGarbage(Math.min(rise, 10)); this.sfx.playDrop(); this.fx.addShake(6, 0.14); }
@@ -3388,6 +3727,7 @@ const app = {
         for (let i = 0; i < 8; i++) this.board.unshift(Array(COLS).fill(null));
       }
     }
+    this.pvpBoardDirty = true;
     this.cur = null; this.spawnPiece(); this.updateHUD();
   },
   applyPlayerGarbage(count) {
@@ -3398,19 +3738,30 @@ const app = {
     }
   },
 
-  getAttackersOnPlayer() { return this.ais.filter(a => a.alive && a.targetingPlayer); },
+  getAttackersOnPlayer() {
+    if (this.gameMode === 'pvp') return this.pvpOpponents.filter(a => a.alive && a.targetingPlayer && (this.pvpModeType !== 'team' || a.team !== this.pvpMyTeam));
+    return this.ais.filter(a => a.alive && a.targetingPlayer);
+  },
   setTargetMode(mode) {
     this.targetMode = mode; this.manualTargetIdx = null;
     document.getElementById('stat-manual-tgt').textContent = '자동 조준';
     document.querySelectorAll('.tgt-btn').forEach(b => b.classList.toggle('active', b.dataset.tgt === mode));
     this.refreshTargetVisuals(true);
   },
+  getValidOpponents() {
+    if (this.gameMode === 'pvp') return this.pvpOpponents.filter(a => a.alive && (this.pvpModeType !== 'team' || a.team !== this.pvpMyTeam));
+    return this.ais.filter(a => a.alive);
+  },
   chooseTargetAI(forceNewRandom = false) {
-    if (this.manualTargetIdx !== null && this.ais[this.manualTargetIdx] && this.ais[this.manualTargetIdx].alive) return this.ais[this.manualTargetIdx];
-    const alive = this.ais.filter(a => a.alive);
+    const poolList = this.gameMode === 'pvp' ? this.pvpOpponents : this.ais;
+    if (this.manualTargetIdx !== null && poolList[this.manualTargetIdx] && poolList[this.manualTargetIdx].alive) {
+      const m = poolList[this.manualTargetIdx];
+      if (this.gameMode !== 'pvp' || this.pvpModeType !== 'team' || m.team !== this.pvpMyTeam) return m;
+    }
+    const alive = this.getValidOpponents();
     if (!alive.length) return null;
-    const locked = (!forceNewRandom && this.currentTargetIdx !== null && this.ais[this.currentTargetIdx] && this.ais[this.currentTargetIdx].alive)
-      ? this.ais[this.currentTargetIdx] : null;
+    const cand = (!forceNewRandom && this.currentTargetIdx !== null && poolList[this.currentTargetIdx]) ? poolList[this.currentTargetIdx] : null;
+    const locked = (cand && cand.alive && (this.gameMode !== 'pvp' || this.pvpModeType !== 'team' || cand.team !== this.pvpMyTeam)) ? cand : null;
     if (this.targetMode === 'kos') return alive.reduce((b, a) => a.getDangerLevel() > b.getDangerLevel() ? a : b, alive[0]);
     if (this.targetMode === 'badges') return alive.reduce((b, a) => a.badges > b.badges ? a : (a.badges === b.badges && a.badgeBits > b.badgeBits ? a : b), alive[0]);
     if (this.targetMode === 'attackers') {
@@ -3425,10 +3776,12 @@ const app = {
   },
   applyTargetVisual(target) {
     this.currentTargetIdx = target ? target.index : null;
-    this.ais.forEach(ai => ai.slotEl.classList.toggle('targeted', ai.alive && ai.index === this.currentTargetIdx));
+    const list = this.gameMode === 'pvp' ? this.pvpOpponents : this.ais;
+    list.forEach(ai => ai.slotEl.classList.toggle('targeted', ai.alive && ai.index === this.currentTargetIdx));
+    if (this.gameMode === 'pvp') window.T33PVP?.setMyTargetUid?.(target ? target.uid : null);
   },
   refreshTargetVisuals(forceNewRandom = false) {
-    if (this.gameMode !== 't33') return;
+    if (this.gameMode !== 't33' && this.gameMode !== 'pvp') return;
     const t = this.chooseTargetAI(forceNewRandom);
     this.applyTargetVisual(t);
   },
@@ -3438,8 +3791,13 @@ const app = {
     const delay = this.getPhaseGarbageDelay();
     const fromEl = this.boardCanvas || document.getElementById('board-canvas');
     const targetEl = target.slotEl.querySelector('.ai-canvas-wrap') || target.slotEl;
-    this.fx.spawnLightOrb(fromEl, targetEl, lines, () => {
-      if (target.alive) target.receiveGarbage(lines, delay, true, null);
+    const clampedLines = Math.max(1, Math.min(20, Math.round(lines)));
+    this.fx.spawnLightOrb(fromEl, targetEl, clampedLines, () => {
+      if (this.gameMode === 'pvp') {
+        window.T33PVP?.sendAttack?.(target.uid, clampedLines);
+      } else if (target.alive) {
+        target.receiveGarbage(clampedLines, delay, true, null);
+      }
     });
   },
   handleAiDie(ai) {
@@ -3456,40 +3814,49 @@ const app = {
     if (this.aliveCount === 1 && this.running && !this.ended) this.finishT33Game(1);
   },
   checkStageTransition() {
-    if (this.ended) return;
-    if (this.aliveCount <= 5 && this.stage !== 3) {
+    if (this.ended && !this.pvpSpectating) return;
+    const p = this.getEffectivePhase();
+    const isPvp = this.gameMode === 'pvp';
+    if (p === 3 && this.stage !== 3) {
       this.stage = 3;
       document.body.classList.remove('phase-2'); document.body.classList.add('phase-3');
       document.getElementById('pulse-vignette').classList.add('active');
-      this.updateBgmHud('p16'); this.bgm.playPhase(this.aliveCount);
+      this.updateBgmHud('p16'); this.bgm.playKey('p16', false);
       this.sfx.playPhaseSting(3);
-      this.showPhaseBanner('🔥 최후의 5명! — 3단계 돌입!', '#ff2e86');
+      this.showPhaseBanner(isPvp ? '🔥 10% 최종 결전! — 3단계 돌입!' : '🔥 최후의 5명! — 3단계 돌입!', '#ff2e86');
       this.fx.spawnSideFireworks(4);
-    } else if (this.aliveCount <= 15 && this.aliveCount > 5 && this.stage === 1) {
+    } else if (p === 2 && this.stage === 1) {
       this.stage = 2;
       document.body.classList.add('phase-2');
-      this.updateBgmHud('p13'); this.bgm.playPhase(this.aliveCount);
+      this.updateBgmHud('p13'); this.bgm.playKey('p13', false);
       this.sfx.playPhaseSting(2);
-      this.showPhaseBanner('⚡ 15명 생존! — 2단계 속도 상승!', '#ff9d2e');
+      this.showPhaseBanner(isPvp ? '⚡ 50% 생존! — 2단계 속도 상승!' : '⚡ 15명 생존! — 2단계 속도 상승!', '#ff9d2e');
       this.fx.spawnSideFireworks(2);
     }
   },
-  getPhaseGarbageDelay() { return this.aliveCount <= 5 ? 0.9 : this.aliveCount <= 15 ? 2.4 : 5.0; },
+  getEffectivePhase() {
+    if (this.gameMode === 'pvp') {
+      const total = Math.max(2, this.pvpStartTotal || 2);
+      if (total >= 6 && this.aliveCount <= Math.max(2, Math.ceil(total * 0.1))) return 3;
+      if (total >= 3 && this.aliveCount <= Math.max(2, Math.floor(total * 0.5))) return 2;
+      return 1;
+    }
+    return this.aliveCount <= 5 ? 3 : this.aliveCount <= 15 ? 2 : 1;
+  },
+  getPhaseGarbageDelay() {
+    const p = this.getEffectivePhase();
+    return p === 3 ? 0.9 : p === 2 ? 2.4 : 5.0;
+  },
   getPlayerGravityCellsPerSec() {
     if (this.gameMode === 'classic') {
       if (this.classicModeId === 'zen' || (this.classicModeId === 'endless' && this.classicSubOpt === 'fixed')) return 1.0;
       return 1 / Math.pow(0.8 - (this.level - 1) * 0.007, this.level - 1);
     }
-    const maxLv9Cps = 1 / Math.pow(0.8 - 8 * 0.007, 8); // Lv.9 상한 (약 10.65칸/초, Lv.10 이상 방지)
-    if (this.aliveCount <= 5) {
-      // 3단계: 실제 테트리스 Lv.8 (약 7.42칸/초)
-      return Math.min(maxLv9Cps, 1 / Math.pow(0.8 - 7 * 0.007, 7));
-    }
-    if (this.aliveCount <= 15) {
-      // 2단계: 실제 테트리스 Lv.6 (약 3.82칸/초)
-      return Math.min(maxLv9Cps, 1 / Math.pow(0.8 - 5 * 0.007, 5));
-    }
-    return 1.0; // 1단계: 기존 기본값 유지
+    const maxLv9Cps = 1 / Math.pow(0.8 - 8 * 0.007, 8);
+    const p = this.getEffectivePhase();
+    if (p === 3) return Math.min(maxLv9Cps, 1 / Math.pow(0.8 - 7 * 0.007, 7));
+    if (p === 2) return Math.min(maxLv9Cps, 1 / Math.pow(0.8 - 5 * 0.007, 5));
+    return 1.0;
   },
 
   handleTopOut() {
@@ -3499,7 +3866,8 @@ const app = {
       for (let i = 0; i < 10; i++) this.board.unshift(Array(COLS).fill(null));
       this.cur = null; this.spawnPiece(); return;
     }
-    if (this.gameMode === 't33') this.finishT33Game(this.aliveCount);
+    if (this.gameMode === 'pvp') this.finishPvpGame(false, this.aliveCount, 'self');
+    else if (this.gameMode === 't33') this.finishT33Game(this.aliveCount);
     else this.finishClassicGame(false);
   },
   finishT33Game(rank) {
@@ -3601,10 +3969,10 @@ const app = {
     if (code === 'KeyP' || code === 'Escape') {
       e.preventDefault();
       if (document.getElementById('sound-modal').classList.contains('open')) document.getElementById('sound-modal').classList.remove('open');
-      else this.togglePause();
+      else if (this.gameMode !== 'pvp') this.togglePause();
       return;
     }
-    if (code === 'KeyR' && !e.repeat && !this.paused) { this.restartGame(); return; }
+    if (code === 'KeyR' && !e.repeat && !this.paused && this.gameMode !== 'pvp') { this.restartGame(); return; }
     if (!this.running || this.paused || this.ended) return;
     if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(code)) e.preventDefault();
     if (this.keysDown.has(code)) return;
@@ -3617,7 +3985,7 @@ const app = {
     else if (code === 'KeyA') this.rotatePiece(2);
     else if (code === 'KeyC' || code === 'ShiftLeft' || code === 'ShiftRight') this.doHold();
     else if (code === 'Space') this.hardDrop();
-    else if (this.gameMode === 't33') {
+    else if (this.gameMode === 't33' || this.gameMode === 'pvp') {
       if (code === 'Digit1') this.setTargetMode('kos');
       else if (code === 'Digit2') this.setTargetMode('badges');
       else if (code === 'Digit3') this.setTargetMode('attackers');
@@ -3646,10 +4014,12 @@ const app = {
     if (this.screen === 'game') {
       this.renderBoard();
       if (this.gameMode === 't33') for (let i = 0; i < this.ais.length; i++) this.ais[i].render();
+      else if (this.gameMode === 'pvp') this.renderPvpOpponents();
     }
-    const curTarget = (this.gameMode === 't33' && this.currentTargetIdx !== null) ? this.ais[this.currentTargetIdx] : null;
+    const _tgtList = this.gameMode === 'pvp' ? this.pvpOpponents : this.ais;
+    const curTarget = ((this.gameMode === 't33' || this.gameMode === 'pvp') && this.currentTargetIdx !== null) ? _tgtList[this.currentTargetIdx] : null;
     this.fx.updateAndRender(dt, {
-      active: this.screen === 'game' && this.gameMode === 't33' && this.running && !this.ended,
+      active: this.screen === 'game' && (this.gameMode === 't33' || this.gameMode === 'pvp') && this.running && !this.ended,
       paused: this.paused,
       fromEl: this.boardCanvas || document.getElementById('board-canvas'),
       targetEl: (curTarget && curTarget.alive) ? (curTarget.slotEl.querySelector('.ai-canvas-wrap') || curTarget.slotEl) : null
@@ -3693,6 +4063,28 @@ const app = {
         this.fireworkTimer += dt;
         if (this.fireworkTimer >= 1.8) { this.fireworkTimer = 0; this.fx.spawnSideFireworks(1); }
       }
+    } else if (this.gameMode === 'pvp') {
+      for (let i = 0; i < this.pendingGarbage.length; i++) this.pendingGarbage[i].timer -= dt;
+      for (let i = 0; i < this.pvpOpponents.length; i++) {
+        const opp = this.pvpOpponents[i];
+        if (opp.targetPlayerTimer > 0) {
+          opp.targetPlayerTimer -= dt;
+          if (opp.targetPlayerTimer <= 0) { opp.targetingPlayer = false; opp.slotEl.classList.remove('attacking'); }
+        }
+      }
+      if (this.getEffectivePhase() === 3) {
+        this.fireworkTimer += dt;
+        if (this.fireworkTimer >= 1.8) { this.fireworkTimer = 0; this.fx.spawnSideFireworks(1); }
+      }
+      this.pvpLastBoardSent += dt;
+      if (this.pvpBoardDirty && this.pvpLastBoardSent >= 0.55) {
+        this.pvpLastBoardSent = 0; this.pvpBoardDirty = false;
+        window.T33PVP?.pushMyState?.(this.getMyPvpSnapshot());
+      } else if (this.pvpLastBoardSent >= 1.6) {
+        this.pvpLastBoardSent = 0;
+        window.T33PVP?.pushMyState?.(this.getMyPvpSnapshot());
+      }
+      window.T33PVP?.tickHostAI?.(dt, this.getEffectivePhase(), this.getPhaseGarbageDelay());
     }
     this.updateHUD();
   },
@@ -3727,9 +4119,11 @@ const app = {
       : (this.gameMode === 'classic' && this.classicModeId === 'sprint')
       ? this.fmtTimeMs(this.elapsed) : this.fmtTime(this.elapsed);
 
-    if (this.gameMode === 't33') {
-      document.getElementById('stat-alive').textContent = `${this.aliveCount} / 33`;
-      document.getElementById('stat-phase').textContent = this.aliveCount <= 5 ? '3단계' : this.aliveCount <= 15 ? '2단계' : '1단계';
+    if (this.gameMode === 't33' || this.gameMode === 'pvp') {
+      const totalPlayers = this.gameMode === 'pvp' ? (this.pvpStartTotal || 2) : 33;
+      document.getElementById('stat-alive').textContent = `${this.aliveCount} / ${totalPlayers}`;
+      const ph = this.getEffectivePhase();
+      document.getElementById('stat-phase').textContent = `${ph}단계`;
       document.getElementById('stat-ko').textContent = `${this.koCount} K.O.`;
       document.getElementById('stat-mult').textContent = `공격 ${(1 + this.badges * 0.25).toFixed(2)}×`;
       const icons = document.getElementById('badge-icons'); icons.innerHTML = '';
@@ -3754,6 +4148,252 @@ const app = {
     }
   },
 
+  encodeBoard() {
+    let s = '';
+    for (let vr = 0; vr < VISIBLE_ROWS; vr++) {
+      const row = this.board[vr + BUFFER_ROWS];
+      for (let x = 0; x < COLS; x++) s += row[x] || '.';
+    }
+    return s;
+  },
+  getMyBoardDanger() {
+    for (let y = 0; y < TOTAL_ROWS; y++) {
+      for (let x = 0; x < COLS; x++) if (this.board[y][x] !== null) return TOTAL_ROWS - y;
+    }
+    return 0;
+  },
+  getMyPvpSnapshot() {
+    return {
+      board: this.encodeBoard(),
+      alive: this.running && !this.ended,
+      koCount: this.koCount,
+      badgeBits: this.badgeBits,
+      badges: this.badges,
+      danger: this.getMyBoardDanger(),
+      pendingLines: this.pendingGarbage.reduce((s, g) => s + g.lines, 0),
+      lastAttackerUid: this.pvpLastAttackerUid || null,
+      targetingUid: (this.currentTargetIdx !== null && this.pvpOpponents[this.currentTargetIdx]) ? this.pvpOpponents[this.currentTargetIdx].uid : null
+    };
+  },
+  startPvpGame(matchCtx) {
+    this.sfx.init();
+    this.gameMode = 'pvp';
+    this.pvpModeType = matchCtx.mode || 'solo';
+    this.pvpMyTeam = matchCtx.myTeam || null;
+    this.pvpMyUid = matchCtx.myUid;
+    this.pvpStartTotal = matchCtx.players.length;
+    this.resetCoreState();
+    document.body.classList.add('mode-t33', 'mode-pvp');
+    document.body.classList.toggle('pvp-is-team', this.pvpModeType === 'team');
+    const modeTitle = this.pvpModeType === 'team' ? 'PVP 팀전' : 'PVP 개인전';
+    document.getElementById('hud-mode-label').textContent = `${modeTitle} · ${matchCtx.roomCode}`;
+    document.getElementById('stat-attackers-t33').style.display = 'block';
+    document.getElementById('stat-time-label').textContent = 'TIME';
+    this.aliveCount = matchCtx.players.filter(p => p.alive !== false).length;
+    this.buildPvpOpponents(matchCtx.players);
+    this.setTargetMode('random');
+    this.updateBgmHud('main');
+    this.showScreen('game');
+    this.spawnPiece();
+    this.bgm.playKey('main', true);
+    this.showPhaseBanner(`${modeTitle} 시작! (${this.pvpStartTotal}명)`, this.pvpModeType === 'team' ? '#ff3b8d' : '#ffd43b');
+    this.updateHUD();
+    this.updatePvpTeamHud(matchCtx.players);
+  },
+  buildPvpOpponents(allPlayers) {
+    const leftWing = document.getElementById('ai-wing-left'), rightWing = document.getElementById('ai-wing-right');
+    leftWing.innerHTML = ''; rightWing.innerHTML = '';
+    this.pvpOpponents = []; this.pvpOppByUid = {};
+    const others = allPlayers.filter(p => p.uid !== this.pvpMyUid).slice(0, 32);
+    others.forEach((p, idx) => {
+      const slot = document.createElement('div');
+      const teamCls = p.team === 'A' ? ' team-a' : p.team === 'B' ? ' team-b' : '';
+      const allyCls = (this.pvpModeType === 'team' && p.team === this.pvpMyTeam) ? ' is-ally' : '';
+      slot.className = `ai-slot${teamCls}${allyCls}${p.alive === false ? ' ko' : ''}`;
+      slot.dataset.uid = p.uid;
+      const tagLabel = p.team ? `${p.team}${p.isAI ? '·AI' : ''}` : (p.isAI ? 'AI' : '');
+      const tagCls = p.team === 'A' ? ' ta' : p.team === 'B' ? ' tb' : '';
+      slot.innerHTML = `${tagLabel ? `<div class="ai-tag-mini${tagCls}">${tagLabel}</div>` : ''}<div class="ai-badges"></div><div class="ai-canvas-wrap"><canvas class="ai-canvas" width="50" height="100"></canvas><div class="ai-reticle"></div></div><div class="ai-name"></div><div class="ai-ko-tag">K.O.</div>`;
+      slot.querySelector('.ai-name').textContent = p.name || '플레이어';
+      slot.addEventListener('click', () => {
+        if (!this.running || this.paused) return;
+        const opp = this.pvpOpponents[idx];
+        if (!opp || !opp.alive) return;
+        if (this.pvpModeType === 'team' && opp.team === this.pvpMyTeam) return;
+        if (this.manualTargetIdx === idx) { this.manualTargetIdx = null; document.getElementById('stat-manual-tgt').textContent = '자동 조준'; }
+        else { this.manualTargetIdx = idx; document.getElementById('stat-manual-tgt').textContent = `수동: ${opp.name}`; }
+        this.refreshTargetVisuals();
+      });
+      if (idx < Math.ceil(others.length / 2)) leftWing.appendChild(slot); else rightWing.appendChild(slot);
+      const canvas = slot.querySelector('canvas');
+      const oppObj = {
+        index: idx, uid: p.uid, name: p.name || '플레이어', isAI: !!p.isAI, team: p.team || null,
+        slotEl: slot, canvas, ctx: canvas.getContext('2d'), badgeEl: slot.querySelector('.ai-badges'),
+        alive: p.alive !== false, boardStr: p.board || '', koCount: p.koCount || 0,
+        badgeBits: p.badgeBits || 0, badges: p.badges || 0, danger: p.danger || 0,
+        pendingLines: p.pendingLines || 0, targetingPlayer: false, targetPlayerTimer: 0,
+        lastAttackerUid: p.lastAttackerUid || null, dirty: true,
+        getDangerLevel() { return this.danger || 0; }
+      };
+      this.pvpOpponents.push(oppObj);
+      this.pvpOppByUid[p.uid] = oppObj;
+    });
+  },
+  syncPvpOpponents(allPlayers) {
+    if (this.gameMode !== 'pvp') return;
+    let alive = 0;
+    for (const p of allPlayers) {
+      if (p.alive !== false) alive++;
+      if (p.uid === this.pvpMyUid) continue;
+      const opp = this.pvpOppByUid[p.uid];
+      if (!opp) continue;
+      const wasAlive = opp.alive;
+      opp.alive = p.alive !== false;
+      opp.boardStr = p.board || '';
+      opp.koCount = p.koCount || 0;
+      opp.badgeBits = p.badgeBits || 0;
+      opp.badges = p.badges || 0;
+      opp.danger = p.danger || 0;
+      opp.pendingLines = p.pendingLines || 0;
+      opp.lastAttackerUid = p.lastAttackerUid || null;
+      if (p.targetingUid === this.pvpMyUid && opp.alive) {
+        opp.targetingPlayer = true; opp.targetPlayerTimer = Math.max(opp.targetPlayerTimer, 2.8);
+        opp.slotEl.classList.add('attacking');
+      }
+      opp.slotEl.classList.toggle('ko', !opp.alive);
+      if (!opp.alive) opp.slotEl.classList.remove('targeted', 'attacking');
+      opp.dirty = true;
+      if (wasAlive && !opp.alive) {
+        if (opp.lastAttackerUid === this.pvpMyUid && !this.ended && !this.pvpPendingCountedKOs.has(opp.uid)) {
+          this.pvpPendingCountedKOs.add(opp.uid);
+          this.koCount++;
+          this.badgeBits += 1 + (opp.badgeBits || 0);
+          let nb = 0; for (const th of BADGE_THRESHOLDS) if (this.badgeBits >= th) nb++;
+          this.badges = Math.min(4, nb);
+          this.sfx.playKO();
+          this.fx.spawnKOBurst(opp.slotEl.getBoundingClientRect(), document.getElementById('badge-icons').getBoundingClientRect());
+          window.T33PVP?.pushMyState?.(this.getMyPvpSnapshot());
+        }
+        if (this.manualTargetIdx === opp.index) { this.manualTargetIdx = null; document.getElementById('stat-manual-tgt').textContent = '자동 조준'; }
+      }
+    }
+    this.aliveCount = alive;
+    this.updatePvpTeamHud(allPlayers);
+    this.checkStageTransition();
+    this.refreshTargetVisuals();
+
+    // Check victory condition!
+    if (this.running && !this.ended) {
+      if (this.pvpModeType === 'team') {
+        const enemiesAlive = allPlayers.filter(p => p.alive !== false && p.team !== this.pvpMyTeam).length;
+        if (enemiesAlive === 0 && allPlayers.length >= 2) {
+          this.finishPvpGame(true, 1, 'team_win');
+        }
+      } else {
+        const othersAlive = allPlayers.filter(p => p.alive !== false && p.uid !== this.pvpMyUid).length;
+        if (othersAlive === 0 && this.pvpStartTotal >= 2) {
+          this.finishPvpGame(true, 1, 'solo_win');
+        }
+      }
+    }
+  },
+  updatePvpTeamHud(allPlayers) {
+    if (this.pvpModeType !== 'team') return;
+    const aAlive = allPlayers.filter(p => p.team === 'A' && p.alive !== false).length;
+    const bAlive = allPlayers.filter(p => p.team === 'B' && p.alive !== false).length;
+    document.getElementById('pvp-team-a-alive').textContent = `A팀 ${aAlive}`;
+    document.getElementById('pvp-team-b-alive').textContent = `B팀 ${bAlive}`;
+  },
+  onPvpAttackIncoming(lines, fromUid) {
+    if (this.gameMode !== 'pvp' || !this.running || this.ended) return;
+    const gDelay = this.getPhaseGarbageDelay();
+    this.pvpLastAttackerUid = fromUid || null;
+    const opp = this.pvpOppByUid[fromUid];
+    if (opp && opp.alive) {
+      opp.targetingPlayer = true; opp.targetPlayerTimer = 4.0;
+      opp.slotEl.classList.add('attacking');
+      opp.slotEl.classList.remove('hit-flash'); void opp.slotEl.offsetWidth; opp.slotEl.classList.add('hit-flash');
+      this.fx.spawnAttackProjectile(opp.slotEl.getBoundingClientRect(), document.getElementById('board-outer').getBoundingClientRect(), lines, '#ffd43b', true, () => {
+        if (!this.running || this.ended) return;
+        this.pendingGarbage.push({ lines, timer: gDelay, maxTimer: gDelay });
+        if (this.incomingSoundCooldown <= 0) { this.sfx.playIncoming(); this.incomingSoundCooldown = 0.25; }
+      });
+    } else {
+      this.pendingGarbage.push({ lines, timer: gDelay, maxTimer: gDelay });
+      if (this.incomingSoundCooldown <= 0) { this.sfx.playIncoming(); this.incomingSoundCooldown = 0.25; }
+    }
+  },
+  renderPvpOpponents() {
+    for (let i = 0; i < this.pvpOpponents.length; i++) {
+      const opp = this.pvpOpponents[i];
+      if (!opp.dirty) continue;
+      opp.dirty = false;
+      const ctx = opp.ctx, w = opp.canvas.width, h = opp.canvas.height;
+      const cw = w / COLS, ch = h / VISIBLE_ROWS;
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(100,140,220,0.08)'; ctx.lineWidth = 1;
+      for (let x = 1; x < COLS; x++) { ctx.beginPath(); ctx.moveTo(x * cw, 0); ctx.lineTo(x * cw, h); ctx.stroke(); }
+      const bStr = opp.boardStr || '';
+      if (bStr.length >= 200) {
+        for (let vr = 0; vr < VISIBLE_ROWS; vr++) {
+          for (let x = 0; x < COLS; x++) {
+            const c = bStr[vr * COLS + x];
+            if (!c || c === '.') continue;
+            ctx.fillStyle = (PIECE_COLORS[c] || PIECE_COLORS.G).main;
+            ctx.fillRect(x * cw + 0.5, vr * ch + 0.5, cw - 1, ch - 1);
+          }
+        }
+      }
+      if (opp.pendingLines > 0) {
+        const bh = Math.min(h, (opp.pendingLines / 12) * h);
+        ctx.fillStyle = opp.pendingLines >= 6 ? '#ff3b3b' : '#ffd43b';
+        ctx.fillRect(0, h - bh, Math.max(3, cw * 0.45), bh);
+      }
+      if (opp.badgeEl) {
+        opp.badgeEl.textContent = opp.badges > 0 ? '★'.repeat(opp.badges) : '';
+        opp.badgeEl.style.color = '#ffd43b';
+      }
+    }
+  },
+  finishPvpGame(isWin, rank, reason) {
+    if (this.ended) return;
+    this.running = false; this.ended = true;
+    if (isWin) this.bgm.stopImmediately();
+    document.getElementById('pulse-vignette').classList.remove('active');
+    const finalRank = isWin ? 1 : Math.max(2, rank || this.aliveCount);
+    const subLabel = this.pvpModeType === 'team' ? 'PVP 팀전' : 'PVP 개인전';
+    window.T33PVP?.onMyMatchFinished?.({ isWin, rank: finalRank, snapshot: this.getMyPvpSnapshot() });
+    window.T33Auth?.savePlayRecord({
+      mode: 'pvp', subMode: subLabel, score: this.score, lines: this.lines,
+      level: this.level, rank: finalRank, koCount: this.koCount, elapsedSec: this.elapsed, isWin: !!isWin
+    });
+    if (isWin) { this.sfx.playVictory(); this.endFireworkLoop = 1.0; this.fx.spawnSideFireworks(6); }
+    else {
+      this.sfx.playDeathKO();
+      const rect = document.getElementById('board-outer').getBoundingClientRect();
+      this.fx.spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 55, ['#ff3b5c', '#666b7a', '#ff922b', '#222'], 70, 320, 1.1);
+      this.fx.addShake(14, 0.35);
+    }
+    document.getElementById('result-title').textContent = isWin
+      ? (this.pvpModeType === 'team' ? `VICTORY · ${this.pvpMyTeam}팀 승리!` : 'VICTORY · CHAMPION!')
+      : 'ELIMINATED · K.O.';
+    const rankEl = document.getElementById('result-rank');
+    rankEl.textContent = isWin
+      ? (this.pvpModeType === 'team' ? `👑 ${this.pvpMyTeam}팀 우승!` : `👑 #1 / ${this.pvpStartTotal}`)
+      : `#${finalRank} / ${this.pvpStartTotal}`;
+    rankEl.className = 'result-rank ' + (isWin ? 'win' : 'dead');
+    document.getElementById('result-newrec').style.display = 'none';
+    document.getElementById('result-stats').innerHTML = `
+      <div class="r-stat"><div class="k">생존 시간</div><div class="v">${this.fmtTime(this.elapsed)}</div></div>
+      <div class="r-stat"><div class="k">처치 (K.O.)</div><div class="v">${this.koCount} K.O.</div></div>
+      <div class="r-stat"><div class="k">최종 배지</div><div class="v">${'★'.repeat(this.badges) || '0'} (${(1 + this.badges * 0.25).toFixed(2)}×)</div></div>
+      <div class="r-stat"><div class="k">클리어 줄 / 최대 콤보</div><div class="v">${this.lines}줄 · ${Math.max(0, this.maxCombo - 1)}REN</div></div>
+    `;
+    document.getElementById('btn-result-retry').style.display = 'none';
+    document.getElementById('btn-result-spectate').style.display = isWin ? 'none' : 'inline-flex';
+    document.getElementById('btn-result-room').style.display = 'inline-flex';
+    document.getElementById('result-modal').classList.add('open');
+  },
   drawBlock(ctx, x, y, size, colorKey, alpha = 1) {
     const c = PIECE_COLORS[colorKey] || PIECE_COLORS.G, px = x * size, py = y * size;
     ctx.save(); ctx.globalAlpha = alpha;
@@ -4315,7 +4955,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   host.appendChild(svg);
 })();
 </script>
-<!-- ==================== FIREBASE AUTH / RECORDS / ADMIN MODALS ==================== -->
+
+<!-- ==================== FIREBASE AUTH / GUEST / RECORDS / ADMIN MODALS ==================== -->
 <!-- 이메일 링크 로그인 모달 -->
 <div class="modal-backdrop" id="auth-modal">
   <div class="modal-card">
@@ -4337,6 +4978,24 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     <p style="color:var(--text-dim); font-size:11.5px; line-height:1.45; margin:10px 0 0; opacity:0.85;">
       ※ 메일이 안 보이면 스팸함을 확인해 주세요. 링크는 Chrome/Safari 같은 기본 브라우저로 여는 것을 권장합니다.
     </p>
+  </div>
+</div>
+
+<!-- 게스트 안내 모달 (세션당 1회) -->
+<div class="modal-backdrop" id="guest-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>👋 게스트 플레이 안내</h3>
+      <button class="btn btn-sm" id="btn-guest-close" aria-label="닫기">✕</button>
+    </div>
+    <p style="color:var(--text-dim); font-size:13.5px; line-height:1.6; margin:0 0 14px;">
+      로그인하지 않아도 <b style="color:var(--text-main);">일반 테트리스</b>와 <b style="color:var(--text-main);">AI 배틀로얄(TETRIS 33)</b>은 바로 플레이할 수 있습니다.<br>
+      단, 게스트 상태에서는 <b style="color:#ffd43b;">클라우드 기록 저장</b> 및 <b style="color:#ff8aa0;">PVP 멀티플레이</b>를 이용할 수 없습니다.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btn-guest-login">이메일 로그인하기</button>
+      <button class="btn btn-battle" id="btn-guest-continue">게스트로 계속 플레이</button>
+    </div>
   </div>
 </div>
 
@@ -4379,19 +5038,22 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       <h3>🛡 관리자 패널</h3>
       <button class="btn btn-sm" id="btn-admin-close" aria-label="닫기">✕</button>
     </div>
-    <div class="subopt-row" style="margin-bottom:0;">
+    <div class="subopt-row" style="margin-bottom:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <button class="pill-btn active" id="tab-admin-users">회원가입 명단</button>
       <button class="pill-btn" id="tab-admin-records">전체 플레이 기록</button>
+      <button class="pill-btn" id="tab-admin-rooms">PVP 방 관리</button>
       <select id="admin-mode-filter" class="t33-select" style="display:none; margin-left:auto;">
         <option value="all">전체 모드</option>
         <option value="classic">일반 테트리스</option>
         <option value="t33">TETRIS 33</option>
+        <option value="pvp">PVP 멀티플레이</option>
       </select>
+      <button class="btn btn-sm" id="btn-admin-refresh" style="margin-left:auto;">↻ 새로고침</button>
     </div>
     <div id="admin-users-wrap" class="t33-table-wrap">
       <table class="t33-table">
         <thead>
-          <tr><th>닉네임</th><th>이메일</th><th>권한</th><th>가입일</th><th>접속 상태</th></tr>
+          <tr><th>닉네임</th><th>이메일</th><th>권한</th><th>가입일</th><th>접속 상태</th><th>제재 상태</th><th>관리</th></tr>
         </thead>
         <tbody id="admin-users-tbody"></tbody>
       </table>
@@ -4399,11 +5061,47 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     <div id="admin-records-wrap" class="t33-table-wrap" style="display:none;">
       <table class="t33-table">
         <thead>
-          <tr><th>일시</th><th>플레이어</th><th>이메일</th><th>모드</th><th>결과</th><th>점수</th><th>줄 / K.O.</th></tr>
+          <tr><th>일시</th><th>플레이어</th><th>이메일</th><th>모드</th><th>결과</th><th>점수</th><th>줄 / K.O.</th><th>관리</th></tr>
         </thead>
         <tbody id="admin-records-tbody"></tbody>
       </table>
     </div>
+    <div id="admin-rooms-wrap" class="t33-table-wrap" style="display:none;">
+      <table class="t33-table">
+        <thead>
+          <tr><th>코드</th><th>방 이름</th><th>모드</th><th>상태</th><th>공개</th><th>방장</th><th>생성일</th><th>관리</th></tr>
+        </thead>
+        <tbody id="admin-rooms-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 계정 정지 모달 -->
+<div class="modal-backdrop" id="admin-ban-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>⛔ 계정 정지 설정</h3>
+      <button class="btn btn-sm" id="btn-ban-close" aria-label="닫기">✕</button>
+    </div>
+    <p id="ban-target-label" style="font-size:13px; color:var(--text-dim); margin:0 0 10px;"></p>
+    <form id="admin-ban-form" class="t33-auth-form">
+      <select id="ban-duration-select" class="pvp-select">
+        <option value="1h">1시간 정지</option>
+        <option value="1d" selected>1일 정지</option>
+        <option value="7d">7일 정지</option>
+        <option value="30d">30일 정지</option>
+        <option value="custom">직접 입력 (일)</option>
+        <option value="perm">영구 정지</option>
+      </select>
+      <input type="number" id="ban-custom-days" min="1" max="3650" value="3" placeholder="정지 일수 입력" style="display:none;" />
+      <input type="text" id="ban-reason-input" maxlength="120" placeholder="정지 사유 입력 (예: 비매너, 어뷰징)" required />
+      <div id="ban-msg" class="t33-auth-msg"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn" id="btn-ban-cancel">취소</button>
+        <button type="submit" class="btn btn-danger">정지 적용</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -4414,8 +5112,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     signOut, onAuthStateChanged, setPersistence, browserSessionPersistence
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, updateDoc, addDoc, runTransaction,
-    collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp
+    getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, runTransaction,
+    collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp, Timestamp
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -4432,17 +5130,17 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   const auth = getAuth(fbApp);
   const db = getFirestore(fbApp);
 
-  // 탭별 독립 인증 상태 유지 (새 탭을 열거나 중복 로그인 차단 시 기존 탭 로그아웃 방지)
   const persistenceReady = setPersistence(auth, browserSessionPersistence).catch((err) => {
     console.warn("[T33Auth] 세션 지속성 설정 실패:", err?.code, err);
   });
 
   const EMAIL_STORAGE_KEY = "t33_email_for_signin";
   const SESSION_KEY = "t33_active_session_id";
-  const storage = sessionStorage; // 같은 브라우저의 새 탭도 별도 세션으로 분리
-  const HEARTBEAT_INTERVAL_MS = 25 * 1000; // 25초마다 접속 유지 신호
-  const HEARTBEAT_MIN_GAP_MS = 10 * 1000;  // 포커스/복귀 시 최소 전송 간격
-  const SESSION_TTL_MS = 120 * 1000;       // 2분간 응답이 없으면 종료된 세션으로 간주
+  const GUEST_NOTICE_KEY = "t33_guest_notice_shown";
+  const storage = sessionStorage;
+  const HEARTBEAT_INTERVAL_MS = 25 * 1000;
+  const HEARTBEAT_MIN_GAP_MS = 10 * 1000;
+  const SESSION_TTL_MS = 125 * 1000; // rules v9 120s + 5s skew buffer
 
   let authFlowBusy = isSignInWithEmailLink(auth, window.location.href);
   let sessionReady = false;
@@ -4453,13 +5151,14 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   let heartbeatVisHandler = null;
   let heartbeatFocusHandler = null;
   let lastHeartbeatSent = 0;
+  let pendingGuestAction = null;
   let cachedAdminRecords = [];
+  let cachedAdminUsers = [];
+  let banTargetUser = null;
 
   const $ = (id) => document.getElementById(id);
 
-  function getContinueUrl() {
-    return window.location.origin + window.location.pathname;
-  }
+  function getContinueUrl() { return window.location.origin + window.location.pathname; }
   function genSessionId() {
     if (window.crypto?.randomUUID) return window.crypto.randomUUID();
     return `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -4470,9 +5169,21 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     if (!hb || typeof hb.toMillis !== "function") return false;
     return (Date.now() - hb.toMillis()) < SESSION_TTL_MS;
   }
-  function makeAlreadyLoggedInError() {
-    const err = new Error("ALREADY_LOGGED_IN");
-    err.code = "t33/already-logged-in";
+  function isBanActive(data) {
+    if (!data || data.banned !== true) return false;
+    if (!data.bannedUntil) return true; // 영구 정지
+    const ms = typeof data.bannedUntil.toMillis === "function" ? data.bannedUntil.toMillis() : new Date(data.bannedUntil).getTime();
+    return Date.now() < ms;
+  }
+  function formatBanText(data) {
+    if (!isBanActive(data)) return "정상";
+    const until = data.bannedUntil ? fmtDate(data.bannedUntil) : "영구";
+    const reason = data.banReason ? ` (${data.banReason})` : "";
+    return `정지: ${until}${reason}`;
+  }
+  function makeCustomError(code, msg) {
+    const err = new Error(msg);
+    err.code = code;
     return err;
   }
   function fmtDate(ts) {
@@ -4488,11 +5199,15 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     const td = document.createElement("td");
     td.textContent = text ?? "-";
     tr.appendChild(td);
+    return td;
   }
   function formatAuthError(err) {
     switch (err?.code) {
       case "t33/already-logged-in":
-        return "이미 다른 기기(또는 다른 탭)에서 로그인 중입니다. 먼저 로그인한 창을 유지하기 위해 새 로그인을 막았습니다. 기존 창에서 로그아웃하거나, 창을 그냥 닫았다면 약 2분 뒤 다시 시도해주세요.";
+        return "이미 다른 기기(또는 다른 탭)에서 로그인 중입니다. 기존 창에서 로그아웃하거나 약 2분 뒤 다시 시도해주세요.";
+      case "t33/banned":
+      case "t33/deleted":
+        return err.message;
       case "auth/operation-not-allowed":
         return "Firebase 콘솔 → Authentication → Sign-in method에서 '이메일/비밀번호'와 '이메일 링크(비밀번호 없는 로그인)'를 모두 켜주세요.";
       case "auth/invalid-email":
@@ -4511,7 +5226,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       case "auth/account-exists-with-different-credential":
         return "같은 이메일로 다른 로그인 방식이 연결되어 있습니다. Firebase 콘솔의 Users 목록을 확인해주세요.";
       case "permission-denied":
-        return "Firestore 권한 오류입니다. Firebase 콘솔 → Firestore → 규칙(Rules)이 최신 v8 규칙으로 게시됐는지 확인해주세요. (또는 기기 시간이 달라 이미 로그인된 세션 차단 규칙에 걸렸을 수 있습니다.)";
+        return "Firestore 권한 오류입니다. Firebase 콘솔 → Firestore → 규칙(Rules)에 최신 v9 규칙이 게시됐는지 확인해주세요.";
       default:
         return err?.message || "로그인 처리에 실패했습니다.";
     }
@@ -4519,14 +5234,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   function clearSessionWatch() {
     if (sessionUnsub) { sessionUnsub(); sessionUnsub = null; }
     if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-    if (heartbeatVisHandler) {
-      document.removeEventListener("visibilitychange", heartbeatVisHandler);
-      heartbeatVisHandler = null;
-    }
-    if (heartbeatFocusHandler) {
-      window.removeEventListener("focus", heartbeatFocusHandler);
-      heartbeatFocusHandler = null;
-    }
+    if (heartbeatVisHandler) { document.removeEventListener("visibilitychange", heartbeatVisHandler); heartbeatVisHandler = null; }
+    if (heartbeatFocusHandler) { window.removeEventListener("focus", heartbeatFocusHandler); heartbeatFocusHandler = null; }
     lastHeartbeatSent = 0;
   }
   function sendHeartbeat(uid, force = false) {
@@ -4541,9 +5250,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   function forceExitActiveGame() {
     const soundModal = $("sound-modal");
     if (soundModal) soundModal.classList.remove("open");
+    PVP.forceCleanupLocal();
     const gameScreen = $("screen-game");
     if (gameScreen && gameScreen.classList.contains("active")) {
       window.app?.exitToLobby?.();
+    } else if ($("screen-pvp-room")?.classList.contains("active") || $("screen-pvp-lobby")?.classList.contains("active")) {
+      window.app?.showScreen?.("home");
     }
   }
   function updateAuthUI() {
@@ -4553,21 +5265,47 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     $("btn-my-records").style.display = ready ? "inline-flex" : "none";
     $("btn-logout").style.display = ready ? "inline-flex" : "none";
     $("btn-admin-panel").style.display = (ready && currentProfile?.role === "admin") ? "inline-flex" : "none";
+    const pvpPill = $("pvp-lobby-user-pill");
+    if (pvpPill) {
+      pvpPill.style.display = ready ? "inline-flex" : "none";
+      if (ready) pvpPill.textContent = `👤 ${currentProfile.nickname}${currentProfile.role === "admin" ? " (관리자)" : ""}`;
+    }
     if (ready) {
       $("auth-user-pill").textContent = `👤 ${currentProfile.nickname}${currentProfile.role === "admin" ? " (관리자)" : ""}`;
     }
   }
-
+  async function checkDeletedAccount(uid) {
+    try {
+      const delSnap = await getDoc(doc(db, "deletedAccounts", uid));
+      return delSnap.exists();
+    } catch (_) {
+      return false;
+    }
+  }
   function startSessionWatch(uid, sessionId) {
     clearSessionWatch();
     lastHeartbeatSent = Date.now();
     sessionUnsub = onSnapshot(
       doc(db, "users", uid),
       async (snap) => {
-        if (!snap.exists() || !sessionReady) return;
+        if (!sessionReady) return;
+        if (!snap.exists() && !snap.metadata.fromCache) {
+          await fullLogout(false);
+          alert("관리자에 의해 계정이 삭제되어 로그아웃되었습니다.");
+          return;
+        }
+        if (!snap.exists()) return;
         const data = snap.data();
         currentProfile = data;
         updateAuthUI();
+        if (!snap.metadata.fromCache && (isBanActive(data) || data.deleted === true)) {
+          const msg = isBanActive(data)
+            ? `계정이 정지되었습니다. (${formatBanText(data)})`
+            : "계정이 삭제되었습니다.";
+          await fullLogout(true);
+          alert(msg);
+          return;
+        }
         if (!snap.metadata.fromCache && data.activeSessionId && data.activeSessionId !== sessionId) {
           await fullLogout(false);
           alert("세션이 만료되었거나 다른 기기에서 새로 로그인되어 현재 창이 로그아웃되었습니다.");
@@ -4576,16 +5314,16 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       (err) => console.warn("[T33Auth] 세션 감시 오류:", err?.code, err)
     );
     heartbeatTimer = setInterval(() => sendHeartbeat(uid, true), HEARTBEAT_INTERVAL_MS);
-    heartbeatVisHandler = () => {
-      if (document.visibilityState === "visible") sendHeartbeat(uid, false);
-    };
+    heartbeatVisHandler = () => { if (document.visibilityState === "visible") sendHeartbeat(uid, false); };
     heartbeatFocusHandler = () => sendHeartbeat(uid, false);
     document.addEventListener("visibilitychange", heartbeatVisHandler);
     window.addEventListener("focus", heartbeatFocusHandler);
   }
 
-  // 선점형(먼저 로그인된 세션 유지 + 신규 중복 로그인 차단) 세션 발급
   async function establishSession(user) {
+    if (await checkDeletedAccount(user.uid)) {
+      throw makeCustomError("t33/deleted", "관리자에 의해 삭제(차단)된 계정입니다. 재가입 및 로그인이 제한됩니다.");
+    }
     const existingLocalSid = storage.getItem(SESSION_KEY);
     const userRef = doc(db, "users", user.uid);
     const defaultNick = (user.displayName || "").trim().slice(0, 16).trim();
@@ -4596,7 +5334,6 @@ window.addEventListener('DOMContentLoaded', () => app.init());
 
     await runTransaction(db, async (tx) => {
       const snap = await tx.get(userRef);
-
       if (!snap.exists()) {
         isNewUser = true;
         finalSessionId = genSessionId();
@@ -4604,7 +5341,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           email: user.email,
           nickname: initialNickname,
           role: "user",
-          activeSessionId: finalSessionId
+          activeSessionId: finalSessionId,
+          banned: false,
+          deleted: false
         };
         tx.set(userRef, {
           ...finalProfile,
@@ -4616,8 +5355,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       }
 
       const data = snap.data();
-
-      // 1) 같은 탭이 동일 세션 ID로 다시 인증된 경우 -> 기존 세션 유지/갱신
+      if (data.deleted === true) {
+        throw makeCustomError("t33/deleted", "관리자에 의해 삭제된 계정입니다.");
+      }
+      if (isBanActive(data)) {
+        throw makeCustomError("t33/banned", `계정이 정지 상태입니다. (${formatBanText(data)})`);
+      }
       if (existingLocalSid && data.activeSessionId === existingLocalSid) {
         finalSessionId = existingLocalSid;
         tx.update(userRef, {
@@ -4627,13 +5370,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         finalProfile = { ...data, activeSessionId: finalSessionId };
         return;
       }
-
-      // 2) 이미 다른 기기/탭의 세션이 살아 있는 경우 -> 새 로그인 차단 (기존 로그인 유지)
       if (isSessionFresh(data)) {
-        throw makeAlreadyLoggedInError();
+        throw makeCustomError("t33/already-logged-in", "ALREADY_LOGGED_IN");
       }
-
-      // 3) 로그아웃됐거나 2분 이상 응답이 없는 세션 -> 새 세션 발급
       finalSessionId = genSessionId();
       tx.update(userRef, {
         activeSessionId: finalSessionId,
@@ -4661,6 +5400,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     const sid = storage.getItem(SESSION_KEY);
     const uid = auth.currentUser?.uid;
     clearSessionWatch();
+    PVP.forceCleanupLocal();
     sessionReady = false;
     if (clearRemote && uid && sid) {
       try {
@@ -4676,17 +5416,14 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       }
     }
     storage.removeItem(SESSION_KEY);
-    $("nickname-modal").classList.remove("open");
-    $("records-modal").classList.remove("open");
-    $("admin-modal").classList.remove("open");
+    ["nickname-modal", "records-modal", "admin-modal", "admin-ban-modal"].forEach((id) => $(id)?.classList.remove("open"));
     forceExitActiveGame();
     currentProfile = null;
     currentUser = null;
     updateAuthUI();
-    await signOut(auth);
+    await signOut(auth).catch(() => {});
   }
 
-  // 이메일의 로그인 확인 링크를 눌러 돌아왔을 때 처리
   async function handleEmailLinkReturn() {
     if (!isSignInWithEmailLink(auth, window.location.href)) return;
     authFlowBusy = true;
@@ -4696,13 +5433,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     try {
       await persistenceReady;
       let email = localStorage.getItem(EMAIL_STORAGE_KEY);
-      if (!email) {
-        email = (window.prompt("보안 확인을 위해 로그인할 이메일 주소를 한 번 더 입력해주세요.") || "").trim();
-      }
-      if (!email) {
-        throw new Error("이메일이 입력되지 않아 로그인을 취소했습니다. 다시 링크를 누르거나 새 링크를 요청해주세요.");
-      }
-
+      if (!email) email = (window.prompt("보안 확인을 위해 로그인할 이메일 주소를 한 번 더 입력해주세요.") || "").trim();
+      if (!email) throw new Error("이메일이 입력되지 않아 로그인을 취소했습니다.");
       const cred = await signInWithEmailLink(auth, email, window.location.href);
       localStorage.removeItem(EMAIL_STORAGE_KEY);
       window.history.replaceState({}, document.title, getContinueUrl());
@@ -4713,18 +5445,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       if (err?.code === "auth/invalid-action-code" || err?.code === "auth/expired-action-code") {
         window.history.replaceState({}, document.title, getContinueUrl());
       }
-      if (err?.code === "auth/invalid-email") {
-        localStorage.removeItem(EMAIL_STORAGE_KEY);
-      }
-      // 중복 로그인 차단 또는 오류 시 새로 시도한 이 탭만 로그아웃 (기존 세션 보존)
-      if (auth.currentUser && !sessionReady) {
-        try { await signOut(auth); } catch (_) {}
-      }
-      if (!sessionReady) {
-        currentUser = null;
-        currentProfile = null;
-        updateAuthUI();
-      }
+      if (err?.code === "auth/invalid-email") localStorage.removeItem(EMAIL_STORAGE_KEY);
+      if (auth.currentUser && !sessionReady) { try { await signOut(auth); } catch (_) {} }
+      if (!sessionReady) { currentUser = null; currentProfile = null; updateAuthUI(); }
       $("auth-msg").style.color = "#ff8aa0";
       $("auth-msg").textContent = formatAuthError(err);
       $("auth-modal").classList.add("open");
@@ -4733,19 +5456,49 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     }
   }
 
-  // 모달 열기/닫기/배경 클릭 닫기/로그아웃
+  // ===== Guest policy for Classic & T33 AI (1 notice per session) =====
+  function handleGuestAwareStart(modeKey, e) {
+    if (currentUser && sessionReady) return; // logged in: let normal click proceed
+    if (storage.getItem(GUEST_NOTICE_KEY) === "1") return; // already notified this session: proceed directly
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    pendingGuestAction = modeKey;
+    $("guest-modal").classList.add("open");
+  }
+  const classicStartBtn = $("btn-classic-start");
+  if (classicStartBtn) classicStartBtn.addEventListener("click", (e) => handleGuestAwareStart("classic", e), true);
+  const t33StartBtn = $("btn-t33-start");
+  if (t33StartBtn) t33StartBtn.addEventListener("click", (e) => handleGuestAwareStart("t33", e), true);
+
+  $("btn-guest-close").addEventListener("click", () => { pendingGuestAction = null; $("guest-modal").classList.remove("open"); });
+  $("guest-modal").addEventListener("click", (e) => { if (e.target.id === "guest-modal") { pendingGuestAction = null; $("guest-modal").classList.remove("open"); } });
+  $("btn-guest-login").addEventListener("click", () => {
+    pendingGuestAction = null;
+    $("guest-modal").classList.remove("open");
+    $("auth-msg").style.color = "#ff8aa0";
+    $("auth-msg").textContent = "";
+    $("auth-modal").classList.add("open");
+  });
+  $("btn-guest-continue").addEventListener("click", () => {
+    storage.setItem(GUEST_NOTICE_KEY, "1");
+    $("guest-modal").classList.remove("open");
+    const act = pendingGuestAction; pendingGuestAction = null;
+    if (act === "t33") window.app?.startT33Game?.();
+    else if (act === "classic") window.app?.startClassicGame?.();
+  });
+
+  // ===== Modal bindings =====
   $("btn-auth-open").addEventListener("click", () => {
     $("auth-msg").style.color = "#ff8aa0";
     $("auth-msg").textContent = "";
     $("auth-modal").classList.add("open");
   });
   $("btn-auth-close").addEventListener("click", () => $("auth-modal").classList.remove("open"));
-  $("auth-modal").addEventListener("click", (e) => { if (e.target.id === "auth-modal") $("auth-modal").classList.remove("open"); });
-  $("records-modal").addEventListener("click", (e) => { if (e.target.id === "records-modal") $("records-modal").classList.remove("open"); });
-  $("admin-modal").addEventListener("click", (e) => { if (e.target.id === "admin-modal") $("admin-modal").classList.remove("open"); });
+  ["auth-modal", "records-modal", "admin-modal", "admin-ban-modal"].forEach((id) => {
+    $(id).addEventListener("click", (e) => { if (e.target.id === id) $(id).classList.remove("open"); });
+  });
   $("btn-logout").addEventListener("click", () => fullLogout(true));
 
-  // 로그인 확인 링크 발송
   $("auth-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (window.location.protocol === "file:") {
@@ -4761,15 +5514,11 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     $("auth-msg").textContent = "로그인 확인 링크를 보내는 중...";
     try {
       await persistenceReady;
-      await sendSignInLinkToEmail(auth, email, {
-        url: getContinueUrl(),
-        handleCodeInApp: true
-      });
+      await sendSignInLinkToEmail(auth, email, { url: getContinueUrl(), handleCodeInApp: true });
       localStorage.setItem(EMAIL_STORAGE_KEY, email);
       $("auth-msg").style.color = "#2ee59d";
       $("auth-msg").textContent = "메일을 보냈습니다! 받은편지함(또는 스팸함)의 로그인 확인 링크를 눌러주세요.";
     } catch (err) {
-      console.warn("[T33Auth] 메일 발송 실패:", err?.code, err);
       $("auth-msg").style.color = "#ff8aa0";
       $("auth-msg").textContent = formatAuthError(err);
     } finally {
@@ -4777,7 +5526,6 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     }
   });
 
-  // 최초 가입 닉네임 저장
   $("nickname-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const nickname = $("nickname-input").value.trim();
@@ -4799,29 +5547,34 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     }
   });
 
-  // 새로고침 시 현재 탭 세션 복원
   onAuthStateChanged(auth, async (user) => {
     await persistenceReady;
     if (authFlowBusy) return;
     if ((auth.currentUser?.uid || null) !== (user?.uid || null)) return;
     currentUser = user;
     if (!user) {
-      sessionReady = false;
-      currentProfile = null;
-      clearSessionWatch();
-      updateAuthUI();
+      sessionReady = false; currentProfile = null;
+      clearSessionWatch(); updateAuthUI();
       return;
     }
     const sid = storage.getItem(SESSION_KEY);
-    if (!sid) {
-      await fullLogout(false);
-      return;
-    }
+    if (!sid) { await fullLogout(false); return; }
     try {
+      if (await checkDeletedAccount(user.uid)) {
+        await fullLogout(false);
+        return;
+      }
       const snap = await getDoc(doc(db, "users", user.uid));
-      if (snap.exists() && snap.data().activeSessionId === sid) {
-        currentProfile = snap.data();
-        sessionReady = true;
+      if (!snap.exists()) { await fullLogout(false); return; }
+      const data = snap.data();
+      if (isBanActive(data) || data.deleted === true) {
+        const msg = isBanActive(data) ? `계정이 정지 상태입니다. (${formatBanText(data)})` : "삭제된 계정입니다.";
+        await fullLogout(true);
+        alert(msg);
+        return;
+      }
+      if (data.activeSessionId === sid) {
+        currentProfile = data; sessionReady = true;
         updateAuthUI();
         startSessionWatch(user.uid, sid);
         sendHeartbeat(user.uid, true);
@@ -4830,67 +5583,130 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       }
     } catch (err) {
       console.warn("[T33Auth] 세션 복원 실패:", err?.code, err);
-      sessionReady = false;
-      updateAuthUI();
+      sessionReady = false; updateAuthUI();
     }
   });
 
-  // 미로그인 시 게임 시작 차단
-  ["btn-classic-start", "btn-t33-start"].forEach((id) => {
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener("click", (e) => {
-      if (!currentUser || !sessionReady) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        $("auth-msg").style.color = "#ff8aa0";
-        $("auth-msg").textContent = "게임을 시작하려면 먼저 이메일 로그인을 완료해주세요.";
-        $("auth-modal").classList.add("open");
-      }
-    }, true);
-  });
-
-  // 내 기록 조회 (최초 1회 콘솔 오류 링크로 uid + playedAt 복합 인덱스 생성 필요)
+  // ===== My Records (with composite-index fallback) =====
   $("btn-my-records").addEventListener("click", async () => {
     if (!currentUser || !sessionReady) return;
     const tbody = $("records-tbody");
     tbody.innerHTML = "";
     $("records-modal").classList.add("open");
     try {
-      const q = query(
-        collection(db, "playRecords"),
-        where("uid", "==", currentUser.uid),
-        orderBy("playedAt", "desc"),
-        limit(50)
-      );
-      const snap = await getDocs(q);
-      if (snap.empty) {
+      let rows = [];
+      try {
+        const q = query(collection(db, "playRecords"), where("uid", "==", currentUser.uid), orderBy("playedAt", "desc"), limit(50));
+        const snap = await getDocs(q);
+        rows = snap.docs.map((d) => d.data());
+      } catch (qErr) {
+        if (qErr?.code === "failed-precondition") {
+          const snap2 = await getDocs(query(collection(db, "playRecords"), where("uid", "==", currentUser.uid), limit(100)));
+          rows = snap2.docs.map((d) => d.data()).sort((a, b) => (b.playedAt?.toMillis?.() || 0) - (a.playedAt?.toMillis?.() || 0)).slice(0, 50);
+        } else {
+          throw qErr;
+        }
+      }
+      if (!rows.length) {
         const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 6; td.textContent = "아직 플레이 기록이 없습니다.";
+        const td = document.createElement("td"); td.colSpan = 6; td.textContent = "아직 플레이 기록이 없습니다.";
         tr.appendChild(td); tbody.appendChild(tr); return;
       }
-      snap.forEach((docSnap) => {
-        const r = docSnap.data();
+      rows.forEach((r) => {
         const tr = document.createElement("tr");
         appendCell(tr, fmtDate(r.playedAt));
-        appendCell(tr, r.subMode || (r.mode === "t33" ? "TETRIS 33" : "일반"));
-        appendCell(tr, r.mode === "t33" ? (r.rank === 1 ? "👑 #1" : `#${r.rank ?? "-"} / 33`) : (r.isWin ? "클리어" : "종료"));
+        appendCell(tr, r.subMode || (r.mode === "pvp" ? "PVP" : r.mode === "t33" ? "TETRIS 33" : "일반"));
+        appendCell(tr, (r.mode === "t33" || r.mode === "pvp") ? (r.rank === 1 ? "👑 #1" : `#${r.rank ?? "-"}`) : (r.isWin ? "클리어" : "종료"));
         appendCell(tr, Number(r.score || 0).toLocaleString());
-        appendCell(tr, r.mode === "t33" ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
+        appendCell(tr, (r.mode === "t33" || r.mode === "pvp") ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
         appendCell(tr, fmtSec(r.elapsedSec));
         tbody.appendChild(tr);
       });
     } catch (err) {
       const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = 6; td.textContent = `조회 실패: ${err.message}`;
+      const td = document.createElement("td"); td.colSpan = 6; td.textContent = `조회 실패: ${err.message}`;
       tr.appendChild(td); tbody.appendChild(tr);
     }
   });
   $("btn-records-close").addEventListener("click", () => $("records-modal").classList.remove("open"));
 
-  // 관리자 패널
+  // ===== Admin Panel v2 (Users Ban/Unban/Delete, Records Delete, PVP Rooms Delete) =====
+  async function deleteRoomCascade(roomId) {
+    const pSnap = await getDocs(collection(db, "pvpRooms", roomId, "players"));
+    await Promise.all(pSnap.docs.map((d) => deleteDoc(d.ref)));
+    const aSnap = await getDocs(collection(db, "pvpRooms", roomId, "attacks"));
+    await Promise.all(aSnap.docs.map((d) => deleteDoc(d.ref)));
+    await deleteDoc(doc(db, "pvpRooms", roomId));
+  }
+
+  function renderAdminUsers() {
+    const uBody = $("admin-users-tbody");
+    uBody.innerHTML = "";
+    cachedAdminUsers.forEach((u) => {
+      const tr = document.createElement("tr");
+      appendCell(tr, u.nickname || "-");
+      appendCell(tr, u.email || "-");
+      appendCell(tr, u.role === "admin" ? "관리자" : "일반");
+      appendCell(tr, fmtDate(u.createdAt));
+      const hb = u.lastHeartbeatAt?.toMillis ? (Date.now() - u.lastHeartbeatAt.toMillis() < SESSION_TTL_MS) : false;
+      appendCell(tr, u.activeSessionId ? (hb ? "🟢 접속 중" : "🟡 만료됨") : "오프라인");
+      const bannedNow = isBanActive(u);
+      const banTd = appendCell(tr, bannedNow ? formatBanText(u) : "정상");
+      if (bannedNow) banTd.style.color = "#ff8aa0";
+      const actTd = document.createElement("td");
+      if (u.id === currentUser?.uid) {
+        actTd.textContent = "본인";
+      } else {
+        const wrap = document.createElement("div"); wrap.className = "admin-act-row";
+        if (bannedNow) {
+          const unbanBtn = document.createElement("button");
+          unbanBtn.className = "pvp-mini-btn"; unbanBtn.textContent = "정지해제";
+          unbanBtn.addEventListener("click", async () => {
+            if (!confirm(`${u.nickname} (${u.email}) 계정의 정지를 해제할까요?`)) return;
+            try {
+              await updateDoc(doc(db, "users", u.id), { banned: false, bannedUntil: null, banReason: null, bannedAt: null, bannedBy: null });
+              await loadAdminData();
+            } catch (e) { alert(`정지 해제 실패: ${e.message}`); }
+          });
+          wrap.appendChild(unbanBtn);
+        } else {
+          const banBtn = document.createElement("button");
+          banBtn.className = "pvp-mini-btn danger"; banBtn.textContent = "정지";
+          banBtn.addEventListener("click", () => openBanModal(u));
+          wrap.appendChild(banBtn);
+        }
+        const delBtn = document.createElement("button");
+        delBtn.className = "pvp-mini-btn danger"; delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", async () => {
+          const ok = confirm(
+            `${u.nickname} (${u.email}) 계정을 삭제(차단)할까요?\n` +
+            `• deletedAccounts 차단 목록 등록\n• 해당 유저 playRecords 삭제\n• users 문서 삭제\n\n` +
+            `※ 이메일 인증 정보 자체는 Firebase 콘솔 → Authentication → Users에서도 별도 삭제해야 합니다.`
+          );
+          if (!ok) return;
+          try {
+            await setDoc(doc(db, "deletedAccounts", u.id), {
+              email: u.email || "",
+              nickname: u.nickname || "",
+              reason: "관리자 계정 삭제",
+              deletedAt: serverTimestamp(),
+              deletedBy: currentUser.uid
+            });
+            const rSnap = await getDocs(query(collection(db, "playRecords"), where("uid", "==", u.id)));
+            await Promise.all(rSnap.docs.map((d) => deleteDoc(d.ref)));
+            await deleteDoc(doc(db, "users", u.id));
+            alert("차단 등록 및 데이터 삭제가 완료되었습니다. (Auth 목록은 콘솔에서 직접 삭제해주세요.)");
+            await loadAdminData();
+          } catch (e) { alert(`계정 삭제 실패: ${e.message}`); }
+        });
+        wrap.appendChild(delBtn);
+        actTd.appendChild(wrap);
+      }
+      tr.appendChild(actTd);
+      uBody.appendChild(tr);
+    });
+  }
+
   function renderAdminRecords() {
     const filter = $("admin-mode-filter").value;
     const tbody = $("admin-records-tbody");
@@ -4902,52 +5718,147 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       appendCell(tr, r.nickname || "-");
       appendCell(tr, r.email || "-");
       appendCell(tr, r.subMode || r.mode || "-");
-      appendCell(tr, r.mode === "t33" ? `#${r.rank ?? "-"} / 33` : (r.isWin ? "클리어" : "종료"));
+      appendCell(tr, (r.mode === "t33" || r.mode === "pvp") ? (r.rank === 1 ? "👑 #1" : `#${r.rank ?? "-"}`) : (r.isWin ? "클리어" : "종료"));
       appendCell(tr, Number(r.score || 0).toLocaleString());
-      appendCell(tr, r.mode === "t33" ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
+      appendCell(tr, (r.mode === "t33" || r.mode === "pvp") ? `${r.koCount ?? 0} K.O.` : `${r.lines ?? 0}줄`);
+      const actTd = document.createElement("td");
+      const delBtn = document.createElement("button");
+      delBtn.className = "pvp-mini-btn danger"; delBtn.textContent = "삭제";
+      delBtn.addEventListener("click", async () => {
+        if (!confirm(`${r.nickname || "플레이어"}의 기록을 삭제할까요?`)) return;
+        try {
+          await deleteDoc(doc(db, "playRecords", r.id));
+          cachedAdminRecords = cachedAdminRecords.filter((x) => x.id !== r.id);
+          renderAdminRecords();
+        } catch (e) { alert(`기록 삭제 실패: ${e.message}`); }
+      });
+      actTd.appendChild(delBtn);
+      tr.appendChild(actTd);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAdminRooms(rooms) {
+    const tbody = $("admin-rooms-tbody");
+    tbody.innerHTML = "";
+    if (!rooms.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td"); td.colSpan = 8; td.textContent = "현재 생성된 PVP 방이 없습니다.";
+      tr.appendChild(td); tbody.appendChild(tr); return;
+    }
+    rooms.forEach((rm) => {
+      const tr = document.createElement("tr");
+      appendCell(tr, rm.code || rm.id);
+      appendCell(tr, rm.name || "-");
+      appendCell(tr, rm.mode === "team" ? "팀전" : "개인전");
+      appendCell(tr, rm.status === "playing" ? "진행중" : rm.status === "finished" ? "종료" : "대기중");
+      appendCell(tr, rm.isPublic ? "공개" : "비공개");
+      appendCell(tr, rm.hostName || rm.hostUid || "-");
+      appendCell(tr, fmtDate(rm.createdAt));
+      const actTd = document.createElement("td");
+      const delBtn = document.createElement("button");
+      delBtn.className = "pvp-mini-btn danger"; delBtn.textContent = "강제 삭제";
+      delBtn.addEventListener("click", async () => {
+        if (!confirm(`[${rm.code || rm.id}] ${rm.name} 방과 참가자·공격 데이터를 강제 삭제할까요?`)) return;
+        try {
+          await deleteRoomCascade(rm.id);
+          await loadAdminData();
+        } catch (e) { alert(`방 삭제 실패: ${e.message}`); }
+      });
+      actTd.appendChild(delBtn);
+      tr.appendChild(actTd);
       tbody.appendChild(tr);
     });
   }
 
   async function loadAdminData() {
-    const uBody = $("admin-users-tbody");
-    uBody.innerHTML = "";
-    const usersSnap = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)));
-    usersSnap.forEach((s) => {
-      const u = s.data();
-      const tr = document.createElement("tr");
-      appendCell(tr, u.nickname || "-");
-      appendCell(tr, u.email || "-");
-      appendCell(tr, u.role === "admin" ? "관리자" : "일반");
-      appendCell(tr, fmtDate(u.createdAt));
-      const hb = u.lastHeartbeatAt?.toMillis ? (Date.now() - u.lastHeartbeatAt.toMillis() < SESSION_TTL_MS) : false;
-      appendCell(tr, u.activeSessionId ? (hb ? "🟢 접속 중" : "🟡 세션 만료(재로그인 가능)") : "오프라인");
-      uBody.appendChild(tr);
-    });
-    const recSnap = await getDocs(query(collection(db, "playRecords"), orderBy("playedAt", "desc"), limit(200)));
-    cachedAdminRecords = recSnap.docs.map((d) => d.data());
-    renderAdminRecords();
+    const errs = [];
+    try {
+      const usersSnap = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)));
+      cachedAdminUsers = usersSnap.docs.map((s) => ({ id: s.id, ...s.data() }));
+      renderAdminUsers();
+    } catch (e) { errs.push(`회원: ${e.message}`); }
+
+    try {
+      const recSnap = await getDocs(query(collection(db, "playRecords"), orderBy("playedAt", "desc"), limit(200)));
+      cachedAdminRecords = recSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderAdminRecords();
+    } catch (e) { errs.push(`기록: ${e.message}`); }
+
+    try {
+      const roomSnap = await getDocs(query(collection(db, "pvpRooms"), orderBy("createdAt", "desc"), limit(100)));
+      renderAdminRooms(roomSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    } catch (e) { errs.push(`PVP 방: ${e.message}`); }
+
+    if (errs.length) throw new Error(errs.join(" / "));
   }
 
+  function openBanModal(u) {
+    banTargetUser = u;
+    $("ban-target-label").textContent = `대상: ${u.nickname || "-"} (${u.email || u.id})`;
+    $("ban-duration-select").value = "1d";
+    $("ban-custom-days").style.display = "none";
+    $("ban-reason-input").value = "";
+    $("ban-msg").textContent = "";
+    $("admin-ban-modal").classList.add("open");
+  }
+  $("ban-duration-select").addEventListener("change", () => {
+    $("ban-custom-days").style.display = $("ban-duration-select").value === "custom" ? "block" : "none";
+  });
+  ["btn-ban-close", "btn-ban-cancel"].forEach((id) => $(id).addEventListener("click", () => $("admin-ban-modal").classList.remove("open")));
+  $("admin-ban-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!banTargetUser) return;
+    const dur = $("ban-duration-select").value;
+    const reason = $("ban-reason-input").value.trim();
+    if (!reason) { $("ban-msg").textContent = "정지 사유를 입력해주세요."; return; }
+    let bannedUntil = null;
+    if (dur === "1h") bannedUntil = Timestamp.fromMillis(Date.now() + 3600 * 1000);
+    else if (dur === "1d") bannedUntil = Timestamp.fromMillis(Date.now() + 86400 * 1000);
+    else if (dur === "7d") bannedUntil = Timestamp.fromMillis(Date.now() + 7 * 86400 * 1000);
+    else if (dur === "30d") bannedUntil = Timestamp.fromMillis(Date.now() + 30 * 86400 * 1000);
+    else if (dur === "custom") {
+      const days = Math.max(1, Math.min(3650, parseInt($("ban-custom-days").value, 10) || 1));
+      bannedUntil = Timestamp.fromMillis(Date.now() + days * 86400 * 1000);
+    }
+    try {
+      await updateDoc(doc(db, "users", banTargetUser.id), {
+        banned: true,
+        bannedUntil,
+        banReason: reason,
+        bannedAt: serverTimestamp(),
+        bannedBy: currentUser.uid,
+        activeSessionId: null
+      });
+      $("admin-ban-modal").classList.remove("open");
+      await loadAdminData();
+    } catch (err) {
+      $("ban-msg").textContent = err.message || "정지 처리 실패";
+    }
+  });
+
+  function switchAdminTab(tab) {
+    $("tab-admin-users").classList.toggle("active", tab === "users");
+    $("tab-admin-records").classList.toggle("active", tab === "records");
+    $("tab-admin-rooms").classList.toggle("active", tab === "rooms");
+    $("admin-users-wrap").style.display = tab === "users" ? "block" : "none";
+    $("admin-records-wrap").style.display = tab === "records" ? "block" : "none";
+    $("admin-rooms-wrap").style.display = tab === "rooms" ? "block" : "none";
+    $("admin-mode-filter").style.display = tab === "records" ? "inline-flex" : "none";
+  }
   $("btn-admin-panel").addEventListener("click", async () => {
     if (currentProfile?.role !== "admin") return;
     $("admin-modal").classList.add("open");
+    switchAdminTab("users");
     await loadAdminData().catch((e) => alert(`관리자 조회 실패: ${e.message}`));
   });
   $("btn-admin-close").addEventListener("click", () => $("admin-modal").classList.remove("open"));
-  $("tab-admin-users").addEventListener("click", () => {
-    $("tab-admin-users").classList.add("active"); $("tab-admin-records").classList.remove("active");
-    $("admin-users-wrap").style.display = "block"; $("admin-records-wrap").style.display = "none";
-    $("admin-mode-filter").style.display = "none";
-  });
-  $("tab-admin-records").addEventListener("click", () => {
-    $("tab-admin-records").classList.add("active"); $("tab-admin-users").classList.remove("active");
-    $("admin-users-wrap").style.display = "none"; $("admin-records-wrap").style.display = "block";
-    $("admin-mode-filter").style.display = "block";
-  });
+  $("btn-admin-refresh").addEventListener("click", () => loadAdminData().catch((e) => alert(`새로고침 실패: ${e.message}`)));
+  $("tab-admin-users").addEventListener("click", () => switchAdminTab("users"));
+  $("tab-admin-records").addEventListener("click", () => switchAdminTab("records"));
+  $("tab-admin-rooms").addEventListener("click", () => switchAdminTab("rooms"));
   $("admin-mode-filter").addEventListener("change", renderAdminRecords);
 
-  // 게임 종료 시 호출할 전역 기록 저장 함수 (finishT33Game / finishClassicGame 연결)
   window.T33Auth = {
     async savePlayRecord(payload) {
       const sid = storage.getItem(SESSION_KEY);
@@ -4959,12 +5870,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           nickname: currentProfile?.nickname || "플레이어",
           sessionId: sid,
           mode: payload.mode,
-          subMode: payload.subMode || "",
+          subMode: String(payload.subMode || ""),
           score: Number(payload.score || 0),
           lines: Number(payload.lines || 0),
           level: Number(payload.level || 1),
-          rank: payload.rank ?? null,
-          koCount: payload.koCount ?? null,
+          rank: payload.rank == null ? null : Number(payload.rank),
+          koCount: payload.koCount == null ? null : Number(payload.koCount),
           elapsedSec: Number(payload.elapsedSec || 0),
           isWin: !!payload.isWin,
           playedAt: serverTimestamp()
@@ -4974,6 +5885,1008 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       }
     }
   };
+
+  // ==================== PVP MULTIPLAYER ENGINE (rules v9 compliant) ====================
+  const PVP_DIFF_CONFIGS = {
+    low:     { label: "하",   moveInterval: 1.55, mistakeRate: 0.44, cancelRate: 0.25, tetrisWeight: 0.8, attackRate: 0.45 },
+    midlow:  { label: "중하", moveInterval: 1.15, mistakeRate: 0.28, cancelRate: 0.42, tetrisWeight: 1.4, attackRate: 0.65 },
+    mid:     { label: "중",   moveInterval: 0.85, mistakeRate: 0.16, cancelRate: 0.60, tetrisWeight: 2.2, attackRate: 0.82 },
+    midhigh: { label: "중상", moveInterval: 0.60, mistakeRate: 0.08, cancelRate: 0.78, tetrisWeight: 3.1, attackRate: 0.94 },
+    high:    { label: "상",   moveInterval: 0.40, mistakeRate: 0.025, cancelRate: 0.92, tetrisWeight: 4.0, attackRate: 1.0 }
+  };
+  const PVP_AI_NAMES = [
+    "AI_네온","AI_스핀","AI_하드","AI_배지","AI_콤보","AI_블록","AI_테트","AI_미니",
+    "AI_제트","AI_엘미","AI_번개","AI_올클","AI_카운터","AI_오메가","AI_실드","AI_유성",
+    "AI_사이버","AI_라바","AI_민트","AI_구름","AI_빙글","AI_정교","AI_다크","AI_골드",
+    "AI_폭발","AI_퍼즐","AI_제로","AI_왕좌","AI_초고속","AI_탈출","AI_요정","AI_헌터"
+  ];
+  const PVP_PIECE_SHAPES = {
+    I: [[[0,1],[1,1],[2,1],[3,1]], [[2,0],[2,1],[2,2],[2,3]], [[0,2],[1,2],[2,2],[3,2]], [[1,0],[1,1],[1,2],[1,3]]],
+    O: [[[1,0],[2,0],[1,1],[2,1]]],
+    T: [[[1,0],[0,1],[1,1],[2,1]], [[1,0],[1,1],[2,1],[1,2]], [[0,1],[1,1],[2,1],[1,2]], [[1,0],[0,1],[1,1],[1,2]]],
+    S: [[[1,0],[2,0],[0,1],[1,1]], [[1,0],[1,1],[2,1],[2,2]], [[1,1],[2,1],[0,2],[1,2]], [[0,0],[0,1],[1,1],[1,2]]],
+    Z: [[[0,0],[1,0],[1,1],[2,1]], [[2,0],[1,1],[2,1],[1,2]], [[0,1],[1,1],[1,2],[2,2]], [[1,0],[0,1],[1,1],[0,2]]],
+    J: [[[0,0],[0,1],[1,1],[2,1]], [[1,0],[2,0],[1,1],[1,2]], [[0,1],[1,1],[2,1],[2,2]], [[1,0],[1,1],[0,2],[1,2]]],
+    L: [[[2,0],[0,1],[1,1],[2,1]], [[1,0],[1,1],[1,2],[2,2]], [[0,1],[1,1],[2,1],[0,2]], [[0,0],[1,0],[1,1],[1,2]]]
+  };
+  const PVP_PIECE_TYPES = ["I","O","T","S","Z","J","L"];
+  const PVP_COMBO = [0,0,1,1,2,2,3,3,4,4,4,5];
+  const PVP_BADGE_TH = [2,6,14,30];
+  const P_COLS = 10, P_VIS = 20, P_BUF = 4, P_TOT = 24;
+
+  function pvpCollides(b, type, rot, px, py) {
+    const shapes = PVP_PIECE_SHAPES[type];
+    const cells = shapes[rot % shapes.length];
+    for (let i = 0; i < 4; i++) {
+      const x = px + cells[i][0], y = py + cells[i][1];
+      if (x < 0 || x >= P_COLS || y >= P_TOT) return true;
+      if (y >= 0 && b[y][x] !== null) return true;
+    }
+    return false;
+  }
+
+  class PvpAiBot {
+    constructor(docData, diffKey) {
+      this.uid = docData.uid;
+      this.name = docData.name;
+      this.team = docData.team || null;
+      this.diffKey = diffKey || "mid";
+      this.cfg = PVP_DIFF_CONFIGS[this.diffKey] || PVP_DIFF_CONFIGS.mid;
+      this.board = Array.from({ length: P_TOT }, () => Array(P_COLS).fill(null));
+      if (docData.board && docData.board.length >= 200) {
+        for (let vr = 0; vr < P_VIS; vr++) {
+          for (let x = 0; x < P_COLS; x++) {
+            const ch = docData.board[vr * P_COLS + x];
+            this.board[vr + P_BUF][x] = (!ch || ch === ".") ? null : ch;
+          }
+        }
+      }
+      this.bag = [];
+      this.alive = docData.alive !== false;
+      this.pendingGarbage = [];
+      this.lastHole = Math.floor(Math.random() * P_COLS);
+      this.combo = 0; this.b2b = false;
+      this.koCount = docData.koCount || 0;
+      this.badgeBits = docData.badgeBits || 0;
+      this.badges = docData.badges || 0;
+      this.lastAttackerUid = docData.lastAttackerUid || null;
+      this.moveTimer = 0.4 + Math.random() * 0.8;
+      this.dirty = true;
+    }
+    nextPiece() {
+      if (!this.bag.length) {
+        this.bag = PVP_PIECE_TYPES.slice();
+        for (let i = this.bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+        }
+      }
+      return this.bag.pop();
+    }
+    encodeBoard() {
+      let s = "";
+      for (let vr = 0; vr < P_VIS; vr++) {
+        for (let x = 0; x < P_COLS; x++) s += this.board[vr + P_BUF][x] || ".";
+      }
+      return s;
+    }
+    getDanger() {
+      for (let y = 0; y < P_TOT; y++) {
+        for (let x = 0; x < P_COLS; x++) if (this.board[y][x] !== null) return P_TOT - y;
+      }
+      return 0;
+    }
+    receiveGarbage(lines, delay, fromUid) {
+      if (!this.alive || lines <= 0) return;
+      this.pendingGarbage.push({ lines, timer: delay, maxTimer: delay });
+      if (fromUid) this.lastAttackerUid = fromUid;
+      this.dirty = true;
+    }
+    applyGarbage(count) {
+      for (let i = 0; i < count; i++) {
+        if (Math.random() > 0.7) this.lastHole = Math.floor(Math.random() * P_COLS);
+        const row = Array(P_COLS).fill("G"); row[this.lastHole] = null;
+        this.board.shift(); this.board.push(row);
+      }
+      for (let y = 0; y < P_BUF; y++) if (this.board[y].some((c) => c !== null)) return false;
+      return true;
+    }
+    evalBoard(b, cleared) {
+      let aggH = 0, holes = 0, bump = 0;
+      const heights = Array(P_COLS).fill(0);
+      for (let x = 0; x < P_COLS; x++) {
+        let seen = false;
+        for (let y = 0; y < P_TOT; y++) {
+          if (b[y][x] !== null) { if (!seen) { heights[x] = P_TOT - y; seen = true; } }
+          else if (seen) holes++;
+        }
+        aggH += heights[x];
+      }
+      for (let x = 0; x < P_COLS - 1; x++) bump += Math.abs(heights[x] - heights[x + 1]);
+      const maxH = Math.max(...heights);
+      const danger = maxH > 14 ? (maxH - 14) * 3.8 : 0;
+      const clr = cleared === 4 ? this.cfg.tetrisWeight * 3.6 : cleared === 3 ? this.cfg.tetrisWeight * 1.9 : cleared === 2 ? 1.5 : cleared === 1 ? 0.55 : 0;
+      return clr - aggH * 0.51 - holes * 3.2 - bump * 0.24 - danger;
+    }
+    step(dt, speedScale, onAttack, onDie) {
+      if (!this.alive) return;
+      for (let i = 0; i < this.pendingGarbage.length; i++) this.pendingGarbage[i].timer -= dt;
+      this.moveTimer -= dt;
+      if (this.moveTimer > 0) return;
+      this.moveTimer = (this.cfg.moveInterval / speedScale) * (0.8 + Math.random() * 0.4);
+      const type = this.nextPiece();
+      const shapes = PVP_PIECE_SHAPES[type];
+      let bestScore = -1e9, bestMove = null;
+      const cands = [];
+      for (let rot = 0; rot < shapes.length; rot++) {
+        const cells = shapes[rot];
+        for (let x = -2; x < P_COLS; x++) {
+          let y = 0;
+          if (pvpCollides(this.board, type, rot, x, y)) continue;
+          while (!pvpCollides(this.board, type, rot, x, y + 1)) y++;
+          const tmp = this.board.map((r) => r.slice());
+          let ok = true;
+          for (let k = 0; k < 4; k++) {
+            const cx = x + cells[k][0], cy = y + cells[k][1];
+            if (cy < 0 || cy >= P_TOT || cx < 0 || cx >= P_COLS) { ok = false; break; }
+            tmp[cy][cx] = type;
+          }
+          if (!ok) continue;
+          let cleared = 0;
+          for (let ry = P_TOT - 1; ry >= 0; ry--) {
+            if (tmp[ry].every((c) => c !== null)) { tmp.splice(ry, 1); tmp.unshift(Array(P_COLS).fill(null)); cleared++; ry++; }
+          }
+          const score = this.evalBoard(tmp, cleared);
+          cands.push({ tmp, cleared, score });
+          if (score > bestScore) { bestScore = score; bestMove = { tmp, cleared }; }
+        }
+      }
+      if (!bestMove) { this.alive = false; this.dirty = true; onDie(this); return; }
+      if (Math.random() < this.cfg.mistakeRate && cands.length > 3) {
+        cands.sort((a, b) => b.score - a.score);
+        bestMove = cands[Math.min(cands.length - 1, 1 + Math.floor(Math.random() * 4))];
+      }
+      this.board = bestMove.tmp;
+      const cleared = bestMove.cleared;
+      if (cleared > 0) {
+        this.combo++;
+        const base = cleared === 4 ? 4 : cleared === 3 ? 2 : cleared === 2 ? 1 : 0;
+        const btb = (cleared === 4 && this.b2b) ? 1 : 0;
+        this.b2b = (cleared === 4);
+        let atk = Math.min(12, Math.floor((base + PVP_COMBO[Math.min(Math.max(this.combo - 1, 0), PVP_COMBO.length - 1)]) * (1 + this.badges * 0.25)) + btb);
+        if (atk > 0 && this.pendingGarbage.length > 0 && Math.random() < this.cfg.cancelRate + 0.18) {
+          while (atk > 0 && this.pendingGarbage.length > 0) {
+            const g = this.pendingGarbage[0];
+            if (g.lines <= atk) { atk -= g.lines; this.pendingGarbage.shift(); }
+            else { g.lines -= atk; atk = 0; }
+          }
+        }
+        if (atk > 0 && Math.random() < this.cfg.attackRate) onAttack(this, atk);
+      } else {
+        this.combo = 0;
+        let due = 0;
+        while (this.pendingGarbage.length > 0 && this.pendingGarbage[0].timer <= 0) due += this.pendingGarbage.shift().lines;
+        if (due > 0 && !this.applyGarbage(Math.min(due, 8))) { this.alive = false; this.dirty = true; onDie(this); return; }
+      }
+      for (let y = 0; y < P_BUF; y++) {
+        if (this.board[y].some((c) => c !== null)) { this.alive = false; this.dirty = true; onDie(this); return; }
+      }
+      this.dirty = true;
+    }
+    toSyncPayload() {
+      return {
+        board: this.encodeBoard(),
+        alive: this.alive,
+        koCount: this.koCount,
+        badgeBits: this.badgeBits,
+        badges: this.badges,
+        danger: this.getDanger(),
+        pendingLines: this.pendingGarbage.reduce((s, g) => s + g.lines, 0),
+        lastAttackerUid: this.lastAttackerUid || null,
+        matchRound: Number(PVP.roomData?.matchRound || 1),
+        updatedAt: serverTimestamp()
+      };
+    }
+  }
+
+  function genRoomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  const PVP = {
+    roomId: null,
+    roomData: null,
+    players: [],
+    myTargetUid: null,
+    lobbyUnsub: null,
+    roomUnsub: null,
+    playersUnsub: null,
+    attacksUnsub: null,
+    matchStartedLocally: false,
+    handledAttackIds: new Set(),
+    hostAiBots: {},
+    hostAiPushCursor: 0,
+    hostAiPushTimer: 0,
+    hostAiCountedKOs: new Set(),
+    _busyStart: false,
+
+    requireLogin() {
+      if (window.location.protocol === "file:") {
+        $("auth-msg").style.color = "#ff8aa0";
+        $("auth-msg").textContent = "PVP 멀티플레이는 file://에서는 동작하지 않습니다. GitHub Pages 또는 로컬 서버로 열어주세요.";
+        $("auth-modal").classList.add("open");
+        return false;
+      }
+      if (!currentUser || !sessionReady || !currentProfile) {
+        $("auth-msg").style.color = "#ff8aa0";
+        $("auth-msg").textContent = "PVP 멀티플레이는 이메일 로그인 후 이용할 수 있습니다.";
+        $("auth-modal").classList.add("open");
+        return false;
+      }
+      return true;
+    },
+    isHost() { return !!(this.roomData && currentUser && this.roomData.hostUid === currentUser.uid); },
+    forceCleanupLocal() {
+      this.stopLobbyWatch();
+      this.stopRoomWatch();
+      this.roomId = null;
+      this.roomData = null;
+      this.players = [];
+      this.hostAiBots = {};
+      this.handledAttackIds.clear();
+      this.hostAiCountedKOs.clear();
+      this.matchStartedLocally = false;
+    },
+    stopLobbyWatch() { if (this.lobbyUnsub) { this.lobbyUnsub(); this.lobbyUnsub = null; } },
+    stopRoomWatch() {
+      if (this.roomUnsub) { this.roomUnsub(); this.roomUnsub = null; }
+      if (this.playersUnsub) { this.playersUnsub(); this.playersUnsub = null; }
+      if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
+    },
+    openLobby() {
+      if (!this.requireLogin()) return;
+      updateAuthUI();
+      window.app?.showScreen?.("pvp-lobby");
+      this.watchPublicRooms();
+    },
+    watchPublicRooms() {
+      this.stopLobbyWatch();
+      const renderList = (rooms) => {
+        const list = $("pvp-room-list");
+        list.innerHTML = "";
+        $("pvp-room-count").textContent = `${rooms.length}개`;
+        if (!rooms.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "color:var(--text-dim); font-size:13px; padding:18px; text-align:center;";
+          empty.textContent = "현재 열려 있는 공개 대기방이 없습니다. 왼쪽에서 새 방을 만들어보세요!";
+          list.appendChild(empty);
+          return;
+        }
+        rooms.forEach((rm) => {
+          const card = document.createElement("div"); card.className = "pvp-room-card";
+          const meta = document.createElement("div"); meta.className = "pvp-room-meta";
+          const title = document.createElement("div"); title.className = "pvp-room-title";
+          title.textContent = rm.name || "이름 없는 방";
+          const sub = document.createElement("div"); sub.className = "pvp-room-sub";
+          const mBadge = document.createElement("span");
+          mBadge.className = `pvp-badge ${rm.mode === "team" ? "team" : "solo"}`;
+          mBadge.textContent = rm.mode === "team" ? "팀전" : "개인전";
+          const cBadge = document.createElement("span"); cBadge.className = "pvp-badge"; cBadge.textContent = `코드 ${rm.code || rm.id}`;
+          const info = document.createElement("span");
+          info.textContent = `방장: ${rm.hostName || "-"} · 최대 ${rm.maxPlayers}명 · AI ${PVP_DIFF_CONFIGS[rm.difficulty]?.label || "중"}`;
+          sub.append(mBadge, cBadge, info);
+          meta.append(title, sub);
+          const btn = document.createElement("button");
+          btn.className = "btn btn-sm btn-primary"; btn.textContent = "입장";
+          btn.addEventListener("click", () => this.joinRoomByCode(rm.code || rm.id));
+          card.append(meta, btn);
+          list.appendChild(card);
+        });
+      };
+
+      const qIndexed = query(
+        collection(db, "pvpRooms"),
+        where("isPublic", "==", true),
+        where("status", "==", "waiting"),
+        orderBy("createdAt", "desc"),
+        limit(50)
+      );
+      this.lobbyUnsub = onSnapshot(qIndexed, (snap) => {
+        renderList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      }, (err) => {
+        if (err?.code === "failed-precondition") {
+          console.warn("[T33PVP] 공개방 복합 인덱스 없음 -> 클라이언트 정렬 폴백 사용:", err.message);
+          this.stopLobbyWatch();
+          const qSimple = query(collection(db, "pvpRooms"), where("isPublic", "==", true), where("status", "==", "waiting"), limit(50));
+          this.lobbyUnsub = onSnapshot(qSimple, (snap2) => {
+            const arr = snap2.docs.map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+            renderList(arr);
+          });
+        } else {
+          console.warn("[T33PVP] 공개방 조회 실패:", err);
+        }
+      });
+    },
+    async createRoom(opts) {
+      if (!this.requireLogin()) return;
+      const msgEl = $("pvp-create-msg");
+      msgEl.className = "pvp-status-msg";
+      msgEl.textContent = "방을 생성하는 중...";
+      let code = genRoomCode();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const snap = await getDoc(doc(db, "pvpRooms", code));
+        if (!snap.exists()) break;
+        code = genRoomCode();
+      }
+      const mode = opts.mode === "team" ? "team" : "solo";
+      const maxCap = mode === "team" ? 32 : 33;
+      let maxPlayers = Math.max(2, Math.min(maxCap, parseInt(opts.maxPlayers, 10) || maxCap));
+      if (mode === "team" && maxPlayers % 2 === 1) maxPlayers = Math.max(2, maxPlayers - 1);
+
+      await setDoc(doc(db, "pvpRooms", code), {
+        code,
+        name: String(opts.name || "TETRIS 33 PVP").slice(0, 24),
+        mode,
+        isPublic: !!opts.isPublic,
+        maxPlayers,
+        difficulty: opts.difficulty || "mid",
+        aiFill: !!opts.aiFill,
+        status: "waiting",
+        hostUid: currentUser.uid,
+        hostName: currentProfile.nickname || "방장",
+        startTotal: 0,
+        matchRound: 0,
+        winnerUid: null,
+        winnerName: null,
+        winnerTeam: null,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      await setDoc(doc(db, "pvpRooms", code, "players", currentUser.uid), {
+        uid: currentUser.uid,
+        name: currentProfile.nickname || "플레이어",
+        isAI: false,
+        team: mode === "team" ? "A" : null,
+        ready: true,
+        slot: 0,
+        alive: true,
+        board: "",
+        koCount: 0,
+        badgeBits: 0,
+        badges: 0,
+        danger: 0,
+        pendingLines: 0,
+        targetingUid: null,
+        lastAttackerUid: null,
+        joinedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      msgEl.textContent = "";
+      this.enterRoom(code);
+    },
+    async joinRoomByCode(rawCode) {
+      if (!this.requireLogin()) return;
+      const code = String(rawCode || "").trim().toUpperCase();
+      const msgEl = $("pvp-join-msg");
+      if (code.length < 4) { msgEl.className = "pvp-status-msg err"; msgEl.textContent = "올바른 방 코드를 입력해주세요."; return; }
+      msgEl.className = "pvp-status-msg"; msgEl.textContent = "방에 입장하는 중...";
+      try {
+        const roomRef = doc(db, "pvpRooms", code);
+        const rmSnap = await getDoc(roomRef);
+        if (!rmSnap.exists()) { msgEl.className = "pvp-status-msg err"; msgEl.textContent = "존재하지 않는 방 코드입니다."; return; }
+        const rm = rmSnap.data();
+        const myRef = doc(db, "pvpRooms", code, "players", currentUser.uid);
+        const mySnap = await getDoc(myRef);
+        if (!mySnap.exists()) {
+          if (rm.status !== "waiting") { msgEl.className = "pvp-status-msg err"; msgEl.textContent = "이미 게임이 진행 중인 방입니다."; return; }
+          const pSnap = await getDocs(collection(db, "pvpRooms", code, "players"));
+          const existing = pSnap.docs.map((d) => d.data());
+          if (existing.length >= rm.maxPlayers) {
+            const hasAi = existing.some((p) => p.isAI);
+            msgEl.className = "pvp-status-msg err";
+            msgEl.textContent = hasAi
+              ? "방 정원이 가득 찼습니다. (방장에게 'AI 비우기'를 요청해주세요.)"
+              : "방 정원이 가득 찼습니다.";
+            return;
+          }
+          let team = null;
+          if (rm.mode === "team") {
+            const aCnt = existing.filter((p) => p.team === "A").length;
+            const bCnt = existing.filter((p) => p.team === "B").length;
+            team = aCnt <= bCnt ? "A" : "B";
+          }
+          await setDoc(myRef, {
+            uid: currentUser.uid,
+            name: currentProfile.nickname || "플레이어",
+            isAI: false,
+            team,
+            ready: false,
+            slot: existing.length,
+            alive: true,
+            board: "",
+            koCount: 0,
+            badgeBits: 0,
+            badges: 0,
+            danger: 0,
+            pendingLines: 0,
+            targetingUid: null,
+            lastAttackerUid: null,
+            joinedAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+        msgEl.textContent = "";
+        this.enterRoom(code);
+      } catch (err) {
+        msgEl.className = "pvp-status-msg err";
+        msgEl.textContent = formatAuthError(err);
+      }
+    },
+    enterRoom(code) {
+      this.stopLobbyWatch();
+      this.stopRoomWatch();
+      this.roomId = code;
+      this.matchStartedLocally = false;
+      this.handledAttackIds.clear();
+      this.hostAiBots = {};
+      this.hostAiCountedKOs.clear();
+      $("pvp-room-code-display").textContent = code;
+      $("pvp-room-msg").textContent = "";
+      window.app?.showScreen?.("pvp-room");
+
+      this.roomUnsub = onSnapshot(doc(db, "pvpRooms", code), (snap) => {
+        if (!snap.exists()) {
+          alert("방이 삭제되었습니다.");
+          this.forceCleanupLocal();
+          window.app?.showScreen?.("pvp-lobby");
+          this.watchPublicRooms();
+          return;
+        }
+        this.roomData = { id: snap.id, ...snap.data() };
+        this.renderRoomUI();
+        if (this.roomData.status === "playing" && !this.matchStartedLocally && this.players.length > 0) {
+          this.launchLocalMatch();
+        }
+      }, (err) => console.warn("[T33PVP] 방 감시 오류:", err));
+
+      this.playersUnsub = onSnapshot(collection(db, "pvpRooms", code, "players"), (snap) => {
+        const prevMine = this.players.find((p) => p.uid === currentUser?.uid);
+        this.players = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.slot ?? 99) - (b.slot ?? 99) || String(a.uid).localeCompare(String(b.uid)));
+        const stillIn = this.players.some((p) => p.uid === currentUser?.uid);
+        if (prevMine && !stillIn && this.roomId) {
+          alert("방에서 내보내졌거나 퇴장되었습니다.");
+          this.forceCleanupLocal();
+          window.app?.showScreen?.("pvp-lobby");
+          this.watchPublicRooms();
+          return;
+        }
+        this.renderRoomUI();
+        if (this.roomData?.status === "playing" && !this.matchStartedLocally) {
+          this.launchLocalMatch();
+        } else if (this.matchStartedLocally && window.app?.gameMode === "pvp") {
+          const curRound = Number(this.roomData?.matchRound || 1);
+          const roundSafePlayers = this.players.map((p) => (
+            (p.matchRound ?? 0) < curRound
+              ? { ...p, alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0, lastAttackerUid: null }
+              : p
+          ));
+          window.app.syncPvpOpponents(roundSafePlayers);
+          // Host checks AI KOs from updated player states
+          if (this.isHost()) this.checkHostAiKOs();
+        }
+      }, (err) => console.warn("[T33PVP] 참가자 감시 오류:", err));
+    },
+    renderRoomUI() {
+      const rm = this.roomData;
+      if (!rm) return;
+      const isHost = this.isHost();
+      const me = this.players.find((p) => p.uid === currentUser?.uid);
+      $("pvp-waiting-title").textContent = `${rm.mode === "team" ? "🔵🔴" : "👑"} ${rm.name}`;
+      const sub = $("pvp-waiting-sub");
+      sub.innerHTML = "";
+      const addBadge = (cls, txt) => { const s = document.createElement("span"); s.className = `pvp-badge ${cls}`; s.textContent = txt; sub.appendChild(s); };
+      addBadge(rm.mode === "team" ? "team" : "solo", rm.mode === "team" ? "팀전 16v16" : "개인전");
+      addBadge("", rm.isPublic ? "공개방" : "비공개방");
+      addBadge("", `인원 ${this.players.length} / ${rm.maxPlayers}`);
+      addBadge("ai", `AI 난이도: ${PVP_DIFF_CONFIGS[rm.difficulty]?.label || "중"}`);
+      if (rm.status === "playing") addBadge("ready", "진행 중");
+
+      // Host controls visibility
+      $("pvp-host-settings").style.display = (isHost && rm.status === "waiting") ? "block" : "none";
+      if (isHost) {
+        $("pvp-set-public").checked = !!rm.isPublic;
+        $("pvp-set-aifill").checked = !!rm.aiFill;
+        $("pvp-set-diff").value = rm.difficulty || "mid";
+        $("btn-pvp-balance-teams").style.display = rm.mode === "team" ? "inline-flex" : "none";
+      }
+
+      // Render player lists
+      const isTeam = rm.mode === "team";
+      $("pvp-players-solo-wrap").style.display = isTeam ? "none" : "block";
+      $("pvp-players-team-wrap").style.display = isTeam ? "grid" : "none";
+
+      const makePlayerCard = (p) => {
+        const el = document.createElement("div");
+        el.className = "pvp-player-item" + (p.uid === currentUser?.uid ? " is-me" : "") + (p.isAI ? " is-ai" : "");
+        const info = document.createElement("div"); info.className = "pvp-player-info";
+        const name = document.createElement("div"); name.className = "pvp-player-name";
+        name.textContent = `${p.uid === rm.hostUid ? "👑 " : p.isAI ? "🤖 " : ""}${p.name || "플레이어"}`;
+        const tags = document.createElement("div"); tags.className = "pvp-player-tags";
+        if (p.uid === rm.hostUid) { const b = document.createElement("span"); b.className = "pvp-badge host"; b.textContent = "방장"; tags.appendChild(b); }
+        else if (p.isAI) { const b = document.createElement("span"); b.className = "pvp-badge ai"; b.textContent = "AI"; tags.appendChild(b); }
+        else if (p.ready) { const b = document.createElement("span"); b.className = "pvp-badge ready"; b.textContent = "준비 완료"; tags.appendChild(b); }
+        info.append(name, tags);
+        el.appendChild(info);
+
+        if (isHost && rm.status === "waiting" && p.uid !== currentUser?.uid) {
+          const acts = document.createElement("div"); acts.className = "pvp-player-acts";
+          if (isTeam) {
+            const sw = document.createElement("button"); sw.className = "pvp-mini-btn";
+            sw.textContent = p.team === "A" ? "→B" : "→A";
+            sw.addEventListener("click", () => this.hostMovePlayerTeam(p.uid, p.team === "A" ? "B" : "A"));
+            acts.appendChild(sw);
+          }
+          const kick = document.createElement("button"); kick.className = "pvp-mini-btn danger"; kick.textContent = "강퇴";
+          kick.addEventListener("click", () => this.kickPlayer(p.uid));
+          acts.appendChild(kick);
+          el.appendChild(acts);
+        }
+        return el;
+      };
+
+      if (!isTeam) {
+        const g = $("pvp-players-grid"); g.innerHTML = "";
+        this.players.forEach((p) => g.appendChild(makePlayerCard(p)));
+      } else {
+        const aList = $("pvp-team-a-list"), bList = $("pvp-team-b-list");
+        aList.innerHTML = ""; bList.innerHTML = "";
+        const aArr = this.players.filter((p) => p.team === "A");
+        const bArr = this.players.filter((p) => p.team === "B");
+        $("pvp-count-a").textContent = `${aArr.length} / ${Math.floor(rm.maxPlayers / 2)}`;
+        $("pvp-count-b").textContent = `${bArr.length} / ${Math.floor(rm.maxPlayers / 2)}`;
+        aArr.forEach((p) => aList.appendChild(makePlayerCard(p)));
+        bArr.forEach((p) => bList.appendChild(makePlayerCard(p)));
+      }
+
+      // Bottom buttons
+      const readyBtn = $("btn-pvp-ready");
+      const startBtn = $("btn-pvp-start");
+      if (isHost) {
+        readyBtn.style.display = "none";
+        startBtn.style.display = rm.status === "waiting" ? "inline-flex" : "none";
+      } else {
+        startBtn.style.display = "none";
+        readyBtn.style.display = rm.status === "waiting" ? "inline-flex" : "none";
+        readyBtn.textContent = me?.ready ? "준비 취소" : "✓ 준비 완료";
+        readyBtn.className = me?.ready ? "btn btn-lg" : "btn btn-primary btn-lg";
+      }
+    },
+    async toggleReady() {
+      if (!this.roomId || !currentUser || this.isHost()) return;
+      const me = this.players.find((p) => p.uid === currentUser.uid);
+      if (!me) return;
+      await updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
+        ready: !me.ready,
+        updatedAt: serverTimestamp()
+      }).catch((e) => this.setRoomMsg(e.message, true));
+    },
+    async switchMyTeam(team) {
+      if (!this.roomId || !this.roomData || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      const cap = Math.floor(this.roomData.maxPlayers / 2);
+      const cnt = this.players.filter((p) => p.team === team).length;
+      if (cnt >= cap) { this.setRoomMsg(`${team}팀이 가득 찼습니다.`, true); return; }
+      await updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
+        team,
+        updatedAt: serverTimestamp()
+      }).catch((e) => this.setRoomMsg(e.message, true));
+    },
+    async hostMovePlayerTeam(uid, team) {
+      if (!this.isHost() || !this.roomId || this.roomData.status !== "waiting") return;
+      await updateDoc(doc(db, "pvpRooms", this.roomId, "players", uid), {
+        team,
+        updatedAt: serverTimestamp()
+      }).catch((e) => this.setRoomMsg(e.message, true));
+    },
+    async balanceTeams() {
+      if (!this.isHost() || !this.roomId || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      const shuffled = this.players.slice().sort(() => Math.random() - 0.5);
+      await Promise.all(shuffled.map((p, idx) =>
+        updateDoc(doc(db, "pvpRooms", this.roomId, "players", p.uid), {
+          team: idx % 2 === 0 ? "A" : "B",
+          updatedAt: serverTimestamp()
+        })
+      )).catch((e) => this.setRoomMsg(e.message, true));
+      this.setRoomMsg("팀 밸런스를 맞췄습니다.", false, true);
+    },
+    async kickPlayer(uid) {
+      if (!this.isHost() || !this.roomId) return;
+      await deleteDoc(doc(db, "pvpRooms", this.roomId, "players", uid)).catch((e) => this.setRoomMsg(e.message, true));
+    },
+    async fillAI() {
+      if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.status !== "waiting") return;
+      const rm = this.roomData;
+      const used = new Set(this.players.map((p) => p.uid));
+      let aCnt = this.players.filter((p) => p.team === "A").length;
+      let bCnt = this.players.filter((p) => p.team === "B").length;
+      const needed = rm.maxPlayers - this.players.length;
+      if (needed <= 0) { this.setRoomMsg("이미 정원이 가득 찼습니다."); return; }
+      const creates = [];
+      let aiIdx = 0;
+      for (let i = 0; i < needed; i++) {
+        while (used.has(`ai_${aiIdx}`)) aiIdx++;
+        const aiUid = `ai_${aiIdx}`; used.add(aiUid);
+        let team = null;
+        if (rm.mode === "team") {
+          team = aCnt <= bCnt ? "A" : "B";
+          if (team === "A") aCnt++; else bCnt++;
+        }
+        creates.push(setDoc(doc(db, "pvpRooms", this.roomId, "players", aiUid), {
+          uid: aiUid,
+          name: PVP_AI_NAMES[aiIdx % PVP_AI_NAMES.length],
+          isAI: true,
+          diffKey: rm.difficulty || "mid",
+          team,
+          ready: true,
+          slot: 50 + aiIdx,
+          alive: true,
+          board: "",
+          koCount: 0,
+          badgeBits: 0,
+          badges: 0,
+          danger: 0,
+          pendingLines: 0,
+          targetingUid: null,
+          lastAttackerUid: null,
+          joinedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }));
+        aiIdx++;
+      }
+      await Promise.all(creates).catch((e) => this.setRoomMsg(e.message, true));
+      this.setRoomMsg(`AI ${creates.length}명을 추가했습니다.`, false, true);
+    },
+    async clearAI() {
+      if (!this.isHost() || !this.roomId || this.roomData?.status !== "waiting") return;
+      const aiDocs = this.players.filter((p) => p.isAI);
+      await Promise.all(aiDocs.map((a) => deleteDoc(doc(db, "pvpRooms", this.roomId, "players", a.uid))))
+        .catch((e) => this.setRoomMsg(e.message, true));
+      this.setRoomMsg(`AI ${aiDocs.length}명을 비웠습니다.`);
+    },
+    async updateHostSettings() {
+      if (!this.isHost() || !this.roomId || this.roomData?.status !== "waiting") return;
+      await updateDoc(doc(db, "pvpRooms", this.roomId), {
+        isPublic: $("pvp-set-public").checked,
+        aiFill: $("pvp-set-aifill").checked,
+        difficulty: $("pvp-set-diff").value,
+        updatedAt: serverTimestamp()
+      }).catch((e) => this.setRoomMsg(e.message, true));
+    },
+    async startMatchAsHost() {
+      if (!this.isHost() || !this.roomId || !this.roomData || this._busyStart) return;
+      this._busyStart = true;
+      try {
+        const rm = this.roomData;
+        const notReady = this.players.filter((p) => !p.isAI && p.uid !== rm.hostUid && !p.ready);
+        if (notReady.length > 0) {
+          this.setRoomMsg(`아직 준비하지 않은 플레이어가 ${notReady.length}명 있습니다.`, true);
+          return;
+        }
+        if (rm.aiFill && this.players.length < rm.maxPlayers) {
+          await this.fillAI();
+          // Re-read player docs after auto-fill
+          const freshSnap = await getDocs(collection(db, "pvpRooms", this.roomId, "players"));
+          this.players = freshSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        }
+        if (this.players.length < 2) {
+          this.setRoomMsg("최소 2명 이상이 필요합니다. AI 채우기를 눌러보세요.", true);
+          return;
+        }
+        if (rm.mode === "team") {
+          const aCnt = this.players.filter((p) => p.team === "A").length;
+          const bCnt = this.players.filter((p) => p.team === "B").length;
+          if (aCnt === 0 || bCnt === 0) {
+            this.setRoomMsg("팀전은 A팀과 B팀 모두 최소 1명 이상 필요합니다.", true);
+            return;
+          }
+        }
+        // Reset previous attacks & ONLY own + AI player docs (strictly matches rules v9!)
+        const nextRound = Number(rm.matchRound || 0) + 1;
+        const oldAtk = await getDocs(collection(db, "pvpRooms", this.roomId, "attacks"));
+        await Promise.all(oldAtk.docs.map((d) => deleteDoc(d.ref)));
+        const resetTargets = this.players.filter((p) => p.isAI || p.uid === currentUser.uid);
+        await Promise.all(resetTargets.map((p) => updateDoc(doc(db, "pvpRooms", this.roomId, "players", p.uid), {
+          alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
+          targetingUid: null, lastAttackerUid: null, matchRound: nextRound, updatedAt: serverTimestamp()
+        })));
+        await updateDoc(doc(db, "pvpRooms", this.roomId), {
+          status: "playing",
+          matchRound: nextRound,
+          startTotal: this.players.length,
+          winnerUid: null, winnerName: null, winnerTeam: null,
+          startedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      } catch (e) {
+        this.setRoomMsg(`시작 실패: ${e.message}`, true);
+      } finally {
+        this._busyStart = false;
+      }
+    },
+    launchLocalMatch() {
+      if (!this.roomData || !currentUser) return;
+      this.matchStartedLocally = true;
+      this.handledAttackIds.clear();
+      this.hostAiCountedKOs.clear();
+      const me = this.players.find((p) => p.uid === currentUser.uid);
+      // Init host AI simulator bots
+      this.hostAiBots = {};
+      if (this.isHost()) {
+        this.players.filter((p) => p.isAI).forEach((p) => {
+          this.hostAiBots[p.uid] = new PvpAiBot(p, p.diffKey || this.roomData.difficulty || "mid");
+        });
+      }
+      const curRound = Number(this.roomData.matchRound || 1);
+      // Every human resets ONLY their own player doc (rules v9 compliant!)
+      updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
+        alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
+        targetingUid: null, lastAttackerUid: null, matchRound: curRound, updatedAt: serverTimestamp()
+      }).catch(() => {});
+      const freshPlayers = this.players.map((p) => ({
+        ...p,
+        alive: true, board: "", koCount: 0, badgeBits: 0, badges: 0, danger: 0, pendingLines: 0,
+        targetingUid: null, lastAttackerUid: null, matchRound: curRound
+      }));
+      this.startAttacksWatch();
+      window.app?.startPvpGame?.({
+        roomCode: this.roomData.code || this.roomId,
+        mode: this.roomData.mode,
+        myUid: currentUser.uid,
+        myTeam: me?.team || null,
+        matchRound: curRound,
+        players: freshPlayers
+      });
+    },
+    startAttacksWatch() {
+      if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
+      if (!this.roomId) return;
+      const q = query(collection(db, "pvpRooms", this.roomId, "attacks"), where("applied", "==", false));
+      this.attacksUnsub = onSnapshot(q, (snap) => {
+        snap.docChanges().forEach((chg) => {
+          if (chg.type !== "added") return;
+          const id = chg.doc.id;
+          if (this.handledAttackIds.has(id)) return;
+          const data = chg.doc.data();
+          if (data.toUid === currentUser?.uid) {
+            this.handledAttackIds.add(id);
+            window.app?.onPvpAttackIncoming?.(data.lines, data.fromUid);
+            updateDoc(chg.doc.ref, { applied: true, appliedAt: serverTimestamp() }).catch(() => {});
+          } else if (this.isHost() && this.hostAiBots[data.toUid]) {
+            this.handledAttackIds.add(id);
+            const gDelay = window.app?.getPhaseGarbageDelay?.() || 5.0;
+            this.hostAiBots[data.toUid].receiveGarbage(data.lines, gDelay, data.fromUid);
+            updateDoc(chg.doc.ref, { applied: true, appliedAt: serverTimestamp() }).catch(() => {});
+          }
+        });
+      }, (err) => console.warn("[T33PVP] 공격 수신 오류:", err));
+    },
+    setMyTargetUid(uid) { this.myTargetUid = uid || null; },
+    sendAttack(toUid, lines, fromAiBot = null) {
+      if (!this.roomId || !currentUser || !toUid) return;
+      const clamped = Math.max(1, Math.min(20, Math.round(lines || 0)));
+      if (clamped < 1) return;
+      if (fromAiBot) {
+        if (!this.isHost()) return;
+        // Host-to-host AI attack handled in memory immediately for zero latency & lower writes
+        if (this.hostAiBots[toUid]) {
+          const gDelay = window.app?.getPhaseGarbageDelay?.() || 5.0;
+          this.hostAiBots[toUid].receiveGarbage(clamped, gDelay, fromAiBot.uid);
+          return;
+        }
+        addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
+          fromUid: fromAiBot.uid, fromIsAI: true, fromName: fromAiBot.name,
+          toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
+        }).catch(() => {});
+      } else {
+        addDoc(collection(db, "pvpRooms", this.roomId, "attacks"), {
+          fromUid: currentUser.uid, fromIsAI: false, fromName: currentProfile?.nickname || "플레이어",
+          toUid, lines: clamped, applied: false, canceledLines: 0, createdAt: serverTimestamp()
+        }).catch((e) => console.warn("[T33PVP] 공격 전송 실패:", e?.code, e));
+      }
+    },
+    pushMyState(snapshot) {
+      if (!this.roomId || !currentUser || !snapshot) return;
+      updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
+        ...snapshot,
+        matchRound: Number(this.roomData?.matchRound || 1),
+        updatedAt: serverTimestamp()
+      }).catch(() => {});
+    },
+    checkHostAiKOs() {
+      if (!this.isHost()) return;
+      for (const p of this.players) {
+        if (p.alive === false && p.lastAttackerUid && this.hostAiBots[p.lastAttackerUid] && !this.hostAiCountedKOs.has(p.uid)) {
+          this.hostAiCountedKOs.add(p.uid);
+          const bot = this.hostAiBots[p.lastAttackerUid];
+          bot.koCount++;
+          bot.badgeBits += 1 + (p.badgeBits || 0);
+          let nb = 0; for (const th of PVP_BADGE_TH) if (bot.badgeBits >= th) nb++;
+          bot.badges = Math.min(4, nb);
+          bot.dirty = true;
+        }
+      }
+    },
+    tickHostAI(dt, phase, garbageDelay) {
+      if (!this.isHost() || !this.roomId || this.roomData?.status !== "playing") return;
+      const bots = Object.values(this.hostAiBots);
+      if (!bots.length) return;
+      const speedScale = phase === 3 ? 1.75 : phase === 2 ? 1.32 : 1.0;
+      const alivePool = this.players.filter((p) => p.alive !== false);
+      for (const bot of bots) {
+        if (!bot.alive) continue;
+        bot.step(
+          dt, speedScale,
+          (att, lines) => {
+            const targets = alivePool.filter((p) => p.uid !== att.uid && (this.roomData.mode !== "team" || p.team !== att.team));
+            if (!targets.length) return;
+            const tgt = targets[Math.floor(Math.random() * targets.length)];
+            this.sendAttack(tgt.uid, lines, att);
+          },
+          (deadBot) => {
+            updateDoc(doc(db, "pvpRooms", this.roomId, "players", deadBot.uid), deadBot.toSyncPayload()).catch(() => {});
+          }
+        );
+      }
+      // Round-robin batched sync (up to 4 dirty bots per 0.8s tick -> gentle Firestore writes!)
+      this.hostAiPushTimer += dt;
+      if (this.hostAiPushTimer >= 0.8) {
+        this.hostAiPushTimer = 0;
+        let sent = 0;
+        for (let i = 0; i < bots.length && sent < 4; i++) {
+          const idx = (this.hostAiPushCursor + i) % bots.length;
+          const b = bots[idx];
+          if (b.alive && b.dirty) {
+            b.dirty = false;
+            sent++;
+            updateDoc(doc(db, "pvpRooms", this.roomId, "players", b.uid), b.toSyncPayload()).catch(() => {});
+          }
+        }
+        this.hostAiPushCursor = (this.hostAiPushCursor + Math.max(1, sent)) % bots.length;
+      }
+    },
+    async onMyMatchFinished({ isWin, snapshot }) {
+      if (!this.roomId || !currentUser) return;
+      this.pushMyState({ ...snapshot, alive: isWin });
+      if (isWin && this.roomData?.status === "playing") {
+        const me = this.players.find((p) => p.uid === currentUser.uid);
+        await updateDoc(doc(db, "pvpRooms", this.roomId), {
+          status: "finished",
+          winnerUid: currentUser.uid,
+          winnerName: currentProfile?.nickname || "우승자",
+          winnerTeam: this.roomData.mode === "team" ? (me?.team || null) : null,
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
+    },
+    async returnToRoomFromMatch(wasAlive) {
+      if (!this.roomId) { window.app?.showScreen?.("pvp-lobby"); this.watchPublicRooms(); return; }
+      if (wasAlive) this.pushMyState({ alive: false });
+      this.matchStartedLocally = false;
+      if (this.attacksUnsub) { this.attacksUnsub(); this.attacksUnsub = null; }
+      if (this.isHost() && this.roomData?.status !== "waiting") {
+        await updateDoc(doc(db, "pvpRooms", this.roomId), {
+          status: "waiting",
+          updatedAt: serverTimestamp()
+        }).catch(() => {});
+      }
+      window.app?.showScreen?.("pvp-room");
+      this.renderRoomUI();
+    },
+    async leaveMatchToLobby(wasAlive) {
+      if (wasAlive && this.roomId) {
+        this.pushMyState({ alive: false });
+      }
+      await this.leaveRoom();
+    },
+    async leaveRoom() {
+      const rid = this.roomId;
+      const wasHost = this.isHost();
+      const wasStatus = this.roomData?.status || "waiting";
+      const otherHumans = this.players.filter((p) => !p.isAI && p.uid !== currentUser?.uid);
+      this.forceCleanupLocal();
+      if (rid && currentUser) {
+        try {
+          // rules v9: host can delete room ONLY while status === 'waiting'
+          if (wasHost && otherHumans.length === 0 && wasStatus === "waiting") {
+            await deleteRoomCascade(rid);
+          } else {
+            await deleteDoc(doc(db, "pvpRooms", rid, "players", currentUser.uid)).catch(() => {});
+            if (wasHost && otherHumans.length > 0) {
+              const nextHost = otherHumans[0];
+              await updateDoc(doc(db, "pvpRooms", rid), {
+                hostUid: nextHost.uid,
+                hostName: nextHost.name || "방장",
+                updatedAt: serverTimestamp()
+              }).catch(() => {});
+            }
+          }
+        } catch (err) {
+          console.warn("[T33PVP] 방 퇴장 정리 오류:", err?.code, err);
+        }
+      }
+      window.app?.showScreen?.("pvp-lobby");
+      this.watchPublicRooms();
+    },
+    setRoomMsg(msg, isErr = false, isOk = false) {
+      const el = $("pvp-room-msg");
+      if (!el) return;
+      el.className = "pvp-status-msg" + (isErr ? " err" : isOk ? " ok" : "");
+      el.textContent = msg || "";
+    }
+  };
+  window.T33PVP = PVP;
+
+  // Bind PVP UI events
+  const openPvpPortal = () => PVP.openLobby();
+  $("portal-pvp").addEventListener("click", openPvpPortal);
+  $("portal-pvp").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPvpPortal(); } });
+  $("btn-pvp-lobby-back").addEventListener("click", () => { PVP.stopLobbyWatch(); window.app?.showScreen?.("home"); });
+  $("btn-pvp-refresh").addEventListener("click", () => PVP.watchPublicRooms());
+
+  $("pvp-room-mode").addEventListener("change", () => {
+    const isTeam = $("pvp-room-mode").value === "team";
+    const maxInput = $("pvp-room-max");
+    maxInput.max = isTeam ? "32" : "33";
+    maxInput.value = isTeam ? "32" : "33";
+  });
+  $("pvp-create-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("btn-pvp-create");
+    btn.disabled = true;
+    try {
+      await PVP.createRoom({
+        name: $("pvp-room-name").value.trim(),
+        mode: $("pvp-room-mode").value,
+        maxPlayers: $("pvp-room-max").value,
+        difficulty: $("pvp-room-diff").value,
+        isPublic: $("pvp-room-public").checked,
+        aiFill: $("pvp-room-aifill").checked
+      });
+    } catch (err) {
+      $("pvp-create-msg").className = "pvp-status-msg err";
+      $("pvp-create-msg").textContent = formatAuthError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("pvp-join-code-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await PVP.joinRoomByCode($("pvp-join-code-input").value);
+  });
+  $("btn-pvp-room-leave").addEventListener("click", () => PVP.leaveRoom());
+  $("btn-pvp-copy-code").addEventListener("click", async () => {
+    const code = $("pvp-room-code-display").textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      PVP.setRoomMsg(`방 코드 ${code} 복사 완료!`, false, true);
+    } catch (_) {
+      PVP.setRoomMsg(`방 코드: ${code}`);
+    }
+  });
+  $("btn-pvp-ready").addEventListener("click", () => PVP.toggleReady());
+  $("btn-pvp-start").addEventListener("click", () => PVP.startMatchAsHost());
+  $("btn-pvp-fill-ai").addEventListener("click", () => PVP.fillAI());
+  $("btn-pvp-clear-ai").addEventListener("click", () => PVP.clearAI());
+  $("btn-pvp-balance-teams").addEventListener("click", () => PVP.balanceTeams());
+  $("btn-pvp-join-a").addEventListener("click", () => PVP.switchMyTeam("A"));
+  $("btn-pvp-join-b").addEventListener("click", () => PVP.switchMyTeam("B"));
+  ["pvp-set-public", "pvp-set-aifill", "pvp-set-diff"].forEach((id) => {
+    $(id).addEventListener("change", () => PVP.updateHostSettings());
+  });
 
   handleEmailLinkReturn();
 </script>
