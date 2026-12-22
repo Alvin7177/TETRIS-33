@@ -1204,6 +1204,223 @@
   }
   @media (max-width: 1020px) { #screen-home .mode-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 720px) { #screen-home .mode-portal-grid { grid-template-columns: 1fr; } }
+
+  /* ===== 동적 팀전(2~16팀) & 인원수별 중앙 균형 레이아웃 ===== */
+  .pvp-teams-split.dynamic-teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 10px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .pvp-teams-split.dynamic-teams.teams-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 780px) {
+    .pvp-teams-split.dynamic-teams,
+    .pvp-teams-split.dynamic-teams.teams-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pvp-team-col.dyn-team {
+    border-color: color-mix(in srgb, var(--team-color, #4ceeff) 55%, transparent);
+    max-height: 260px;
+    min-height: 92px;
+    overflow-y: auto;
+  }
+  .pvp-teams-split.dynamic-teams.teams-2 .pvp-team-col.dyn-team {
+    max-height: 46vh;
+  }
+  .pvp-team-col.dyn-team.is-my-team {
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--team-color, #4ceeff) 18%, transparent);
+  }
+  .pvp-team-select {
+    max-width: 108px;
+    padding: 2px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(8, 14, 32, 0.96);
+    color: var(--text-main);
+    border: 1px solid rgba(120, 170, 255, 0.4);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .pvp-team-select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .pvp-team-hud {
+    display: none;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    max-width: 58vw;
+  }
+  body.mode-pvp.pvp-is-team .pvp-team-hud {
+    display: inline-flex;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  .pvp-team-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    border: 1px solid color-mix(in srgb, var(--team-color, #4ceeff) 75%, transparent);
+    color: var(--team-color, #4ceeff);
+    background: rgba(7, 11, 24, 0.86);
+    white-space: nowrap;
+  }
+  .pvp-team-pill.is-mine {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--team-color, #4ceeff) 65%, transparent);
+    background: color-mix(in srgb, var(--team-color, #4ceeff) 18%, rgba(7, 11, 24, 0.94));
+  }
+  .pvp-team-pill.is-dead {
+    opacity: 0.36;
+    text-decoration: line-through;
+  }
+
+  /* 내 보드 배지 */
+  .my-stage-badge {
+    display: none;
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: nowrap;
+    background: var(--my-team-color, #ffd43b);
+    color: #0b1020;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+  body.mode-pvp .my-stage-badge { display: inline-flex; align-items: center; gap: 4px; }
+  body.mode-pvp .board-outer {
+    border-color: color-mix(in srgb, var(--my-team-color, #ffd43b) 72%, rgba(255,255,255,0.2));
+  }
+
+  /* 빈 날개 숨김 */
+  .ai-wing.is-empty { display: none !important; }
+
+  /* 2인전 / 소인원(3~10명) / 대규모(11~33명) 개인전 레이아웃 */
+  body.mode-pvp.pvp-layout-1p .game-arena,
+  body.mode-pvp.pvp-layout-2p .game-arena { justify-content: center; gap: 22px; }
+  body.mode-pvp.pvp-layout-2p #ai-wing-left {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  body.mode-pvp.pvp-layout-small #ai-wing-left,
+  body.mode-pvp.pvp-layout-small #ai-wing-right,
+  body.mode-pvp.pvp-layout-large #ai-wing-left,
+  body.mode-pvp.pvp-layout-large #ai-wing-right {
+    display: grid;
+    align-content: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  body.mode-pvp.pvp-layout-small .game-arena { justify-content: center; gap: 16px; }
+  body.mode-pvp.pvp-layout-large .game-arena { justify-content: center; gap: 12px; }
+  body.mode-pvp.pvp-layout-small .ai-slot .ai-name,
+  body.mode-pvp.pvp-layout-2p .ai-slot .ai-name {
+    font-size: 11px;
+    padding-top: 4px;
+    display: block;
+  }
+  body.mode-pvp.pvp-layout-small .ai-slot .ai-ko-tag,
+  body.mode-pvp.pvp-layout-2p .ai-slot .ai-ko-tag { font-size: 16px; }
+
+  /* 팀전: 팀 단위 묶음(최대 16팀) */
+  body.mode-pvp.pvp-is-team #ai-wing-left,
+  body.mode-pvp.pvp-is-team #ai-wing-right {
+    display: grid !important;
+    align-content: center;
+    justify-content: stretch;
+    gap: 6px;
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+  body.mode-pvp.pvp-is-team #ai-wing-left.is-empty,
+  body.mode-pvp.pvp-is-team #ai-wing-right.is-empty {
+    display: none !important;
+  }
+  .pvp-team-group {
+    border: 1.5px solid color-mix(in srgb, var(--team-color, #4ceeff) 80%, transparent);
+    background: color-mix(in srgb, var(--team-color, #4ceeff) 9%, rgba(7, 11, 24, 0.78));
+    border-radius: 9px;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .pvp-team-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--team-color, #4ceeff);
+    padding: 0 2px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+  .pvp-team-group-head span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pvp-team-group-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    gap: 4px;
+    justify-content: center;
+    align-content: center;
+  }
+  .pvp-team-group-grid .ai-slot.compact .ai-name {
+    display: none;
+  }
+  .pvp-team-group-grid .ai-slot.compact .ai-tag-mini {
+    font-size: 7px;
+    padding: 0px 2px;
+  }
+  .ai-slot.team-colored {
+    border-color: color-mix(in srgb, var(--team-color, #4ceeff) 72%, transparent) !important;
+  }
+  .ai-slot .ai-tag-mini.tc-dyn {
+    color: var(--team-color, #fff);
+  }
+  .pvp-team-count-bar {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    background: rgba(10, 18, 42, 0.72);
+    border: 1px solid rgba(120, 170, 255, 0.28);
+    border-radius: 8px;
+    padding: 2px 6px;
+  }
+
+  @media (max-width: 760px) {
+    body.mode-pvp #ai-wing-left,
+    body.mode-pvp #ai-wing-right { display: none !important; }
+    .pvp-team-hud { max-width: 96vw; }
+  }
 </style>
 </head>
 <body>
@@ -1279,10 +1496,10 @@
           <span class="portal-emoji">⚔️</span>
         </div>
         <h2>PVP 멀티플레이</h2>
-        <p>이메일 로그인 유저끼리 실시간 대전! 개인전(최대 33인)과 팀전(16 vs 16) 및 AI 빈자리 채우기 지원.</p>
+        <p>이메일 로그인 유저끼리 실시간 대전! 개인전(최대 33인)과 팀전(2~16팀, 최대 33인) 및 AI 빈자리 채우기 지원.</p>
         <div class="portal-chips">
           <span class="portal-chip">개인전 33인</span>
-          <span class="portal-chip">팀전 16v16</span>
+          <span class="portal-chip">팀전 2~16팀</span>
           <span class="portal-chip">방 코드</span>
           <span class="portal-chip">AI 채우기</span>
         </div>
@@ -1424,12 +1641,16 @@
             <label for="pvp-room-mode">게임 모드</label>
             <select id="pvp-room-mode" class="pvp-select">
               <option value="solo">개인전 (최대 33명)</option>
-              <option value="team">팀전 16 vs 16 (최대 32명)</option>
+              <option value="team">팀전 (2~16팀 · 최대 33명)</option>
             </select>
           </div>
           <div class="pvp-form-row">
             <label for="pvp-room-max">최대 인원</label>
             <input type="number" id="pvp-room-max" class="pvp-input" min="2" max="33" value="33" />
+          </div>
+          <div class="pvp-form-row" id="pvp-room-teamcount-row" style="display:none;">
+            <label for="pvp-room-teamcount">팀 개수 (2~16팀)</label>
+            <select id="pvp-room-teamcount" class="pvp-select"></select>
           </div>
           <div class="pvp-form-row">
             <label for="pvp-room-diff">AI 난이도 (빈자리 AI 채우기용)</label>
@@ -1517,6 +1738,12 @@
           <button class="btn btn-sm" id="btn-pvp-remove-ai">AI -1명</button>
           <button class="btn btn-sm" id="btn-pvp-fill-ai">🤖 AI 일괄 채우기</button>
           <button class="btn btn-sm" id="btn-pvp-clear-ai">AI 비우기</button>
+          <span id="pvp-team-count-wrap" class="pvp-team-count-bar">
+            <span style="color:#b7ccf2; font-weight:700;">팀 수</span>
+            <button class="pvp-mini-btn" id="btn-pvp-team-minus" type="button" title="팀 수 줄이기">-</button>
+            <select id="pvp-set-teamcount" class="pvp-team-select" title="팀 개수 선택 (2~16팀)"></select>
+            <button class="pvp-mini-btn" id="btn-pvp-team-plus" type="button" title="팀 수 늘리기">+</button>
+          </span>
           <button class="btn btn-sm" id="btn-pvp-balance-teams" style="display:none;">⚖ 팀 밸런스</button>
         </div>
       </div>
@@ -1525,22 +1752,7 @@
         <div id="pvp-players-grid" class="pvp-players-grid"></div>
       </div>
 
-      <div id="pvp-players-team-wrap" class="pvp-teams-split" style="display:none;">
-        <div class="pvp-team-col team-a">
-          <div class="pvp-team-head">
-            <span style="color:#4ceeff;">🔵 A팀 (<span id="pvp-count-a">0</span>)</span>
-            <button class="pvp-mini-btn" id="btn-pvp-join-a">A팀 이동</button>
-          </div>
-          <div id="pvp-team-a-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-        <div class="pvp-team-col team-b">
-          <div class="pvp-team-head">
-            <span style="color:#ff7ab5;">🔴 B팀 (<span id="pvp-count-b">0</span>)</span>
-            <button class="pvp-mini-btn" id="btn-pvp-join-b">B팀 이동</button>
-          </div>
-          <div id="pvp-team-b-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-      </div>
+      <div id="pvp-players-team-wrap" class="pvp-teams-split dynamic-teams" style="display:none;"></div>
 
       <div class="pvp-room-controls">
         <div id="pvp-room-msg" class="pvp-status-msg"></div>
@@ -1559,7 +1771,7 @@
     <div class="hud-left">
       <button class="btn btn-sm" id="btn-game-exit">← 로비</button>
       <span class="mode-pill" id="hud-mode-label">일반 테트리스</span>
-      <span class="pvp-team-hud" id="pvp-team-hud"><span class="ta" id="pvp-team-a-alive">A 0</span><span>vs</span><span class="tb" id="pvp-team-b-alive">B 0</span></span>
+      <span class="pvp-team-hud" id="pvp-team-hud"></span>
       <span class="bgm-pill" id="hud-bgm-pill">
         <span class="bgm-eq" id="bgm-eq"><i></i><i></i><i></i></span>
         <span id="hud-bgm-name">1단계 BGM</span>
@@ -1628,6 +1840,7 @@
       <div class="board-frame-wrap">
         <div class="garbage-meter" id="garbage-meter"></div>
         <div class="board-outer" id="board-outer">
+          <div class="my-stage-badge" id="my-stage-badge">나 (YOU)</div>
           <div class="caution-badge">CAUTION!!</div>
           <canvas id="board-canvas"></canvas>
         </div>
@@ -2340,6 +2553,31 @@ const AI_NAMES = [
   '블록요정','카운터신','정교한손','사이버큐브','골드배지','오메가I','제트스핀','엘미노',
   '다크테트','번개낙하','올클러','파이널5','실드브레이커','퍼즐헌터','제로홀','유성우'
 ];
+
+// 최대 16팀 정의 (PVP 최대 33명 -> 최대 16팀 지원, 일반 script와 module script 공용)
+window.PVP_MAX_PLAYERS = 33;
+window.PVP_MAX_TEAMS = 16;
+window.PVP_TEAM_DEFS = [
+  { code: 'A', num: 1,  label: '1팀 블루',    short: '1팀',  emoji: '🔵', color: '#4ceeff' },
+  { code: 'B', num: 2,  label: '2팀 레드',    short: '2팀',  emoji: '🔴', color: '#ff7ab5' },
+  { code: 'C', num: 3,  label: '3팀 그린',    short: '3팀',  emoji: '🟢', color: '#4ade80' },
+  { code: 'D', num: 4,  label: '4팀 옐로',    short: '4팀',  emoji: '🟡', color: '#ffd43b' },
+  { code: 'E', num: 5,  label: '5팀 퍼플',    short: '5팀',  emoji: '🟣', color: '#b197fc' },
+  { code: 'F', num: 6,  label: '6팀 오렌지',  short: '6팀',  emoji: '🟠', color: '#ff922b' },
+  { code: 'G', num: 7,  label: '7팀 틸',      short: '7팀',  emoji: '🔷', color: '#20c997' },
+  { code: 'H', num: 8,  label: '8팀 핑크',    short: '8팀',  emoji: '🌸', color: '#f783ac' },
+  { code: 'I', num: 9,  label: '9팀 라임',    short: '9팀',  emoji: '⚡', color: '#a9e34b' },
+  { code: 'J', num: 10, label: '10팀 스카이', short: '10팀', emoji: '🌊', color: '#74c0fc' },
+  { code: 'K', num: 11, label: '11팀 코랄',   short: '11팀', emoji: '🔥', color: '#ff6b6b' },
+  { code: 'L', num: 12, label: '12팀 시안',   short: '12팀', emoji: '💎', color: '#3bc9db' },
+  { code: 'M', num: 13, label: '13팀 바이올렛',short: '13팀',emoji: '🍇', color: '#da77f2' },
+  { code: 'N', num: 14, label: '14팀 앰버',   short: '14팀', emoji: '🍯', color: '#fcc419' },
+  { code: 'O', num: 15, label: '15팀 민트',   short: '15팀', emoji: '🌿', color: '#63e6be' },
+  { code: 'P', num: 16, label: '16팀 피치',   short: '16팀', emoji: '🍑', color: '#ffa94d' }
+];
+window.getTeamDef = (code) => window.PVP_TEAM_DEFS.find(t => t.code === code) || window.PVP_TEAM_DEFS[0];
+window.getMaxTeamCount = (maxPlayers) => Math.max(2, Math.min(window.PVP_MAX_TEAMS, parseInt(maxPlayers, 10) || window.PVP_MAX_PLAYERS));
+window.getActiveTeams = (count) => window.PVP_TEAM_DEFS.slice(0, Math.max(2, Math.min(window.PVP_MAX_TEAMS, parseInt(count, 10) || 2)));
 
 // ---------------- ULTRA FX ENGINE ----------------
 class FxEngine {
@@ -3295,6 +3533,7 @@ const app = {
   },
 
   resizeBoardCanvas() {
+    if (this.gameMode === 'pvp') this.updatePvpLayoutScale();
     const outer = document.getElementById('board-outer');
     if (!outer) return;
     const rect = outer.getBoundingClientRect();
@@ -3480,8 +3719,19 @@ const app = {
     document.getElementById('result-modal').classList.remove('open');
   },
 
+  clearPvpLayoutClasses() {
+    document.body.classList.remove(
+      'pvp-is-team', 'pvp-layout-1p', 'pvp-layout-2p',
+      'pvp-layout-small', 'pvp-layout-odd', 'pvp-layout-even', 'pvp-layout-large'
+    );
+    const lw = document.getElementById('ai-wing-left');
+    const rw = document.getElementById('ai-wing-right');
+    if (lw) { lw.style.cssText = ''; lw.classList.remove('is-empty'); }
+    if (rw) { rw.style.cssText = ''; rw.classList.remove('is-empty'); }
+    document.documentElement.style.removeProperty('--my-team-color');
+  },
   startClassicGame() {
-    this.sfx.init(); this.gameMode = 'classic'; document.body.classList.remove('mode-t33', 'mode-pvp', 'pvp-is-team');
+    this.sfx.init(); this.gameMode = 'classic'; document.body.classList.remove('mode-t33', 'mode-pvp'); this.clearPvpLayoutClasses();
     this.resetCoreState();
     const m = CLASSIC_MODES.find(x => x.id === this.classicModeId) || CLASSIC_MODES[0];
     let label = `일반 · ${m.name}`;
@@ -3496,7 +3746,7 @@ const app = {
   },
 
   startT33Game() {
-    this.sfx.init(); this.gameMode = 't33'; document.body.classList.remove('mode-pvp', 'pvp-is-team'); document.body.classList.add('mode-t33');
+    this.sfx.init(); this.gameMode = 't33'; document.body.classList.remove('mode-pvp'); this.clearPvpLayoutClasses(); document.body.classList.add('mode-t33');
     this.resetCoreState();
     document.getElementById('hud-mode-label').textContent = `TETRIS 33 · 난이도 ${DIFF_CONFIGS[this.t33DiffKey].label}`;
     document.getElementById('stat-attackers-t33').style.display = 'block';
@@ -3532,7 +3782,8 @@ const app = {
     const wasAlive = this.running && !this.ended;
     this.running = false; this.paused = false; this.ended = true; this.pvpSpectating = false;
     this.bgm.stopImmediately(); this.fx.clear();
-    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp', 'pvp-is-team');
+    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp');
+    this.clearPvpLayoutClasses();
     document.getElementById('pulse-vignette').classList.remove('active');
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('result-modal').classList.remove('open');
@@ -3546,7 +3797,8 @@ const app = {
     const wasAlive = this.running && !this.ended;
     this.running = false; this.paused = false; this.ended = true; this.pvpSpectating = false;
     this.bgm.stopImmediately(); this.fx.clear();
-    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp', 'pvp-is-team');
+    document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp');
+    this.clearPvpLayoutClasses();
     document.getElementById('pulse-vignette').classList.remove('active');
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('result-modal').classList.remove('open');
@@ -4219,12 +4471,23 @@ const app = {
     this.gameMode = 'pvp';
     this.pvpModeType = matchCtx.mode || 'solo';
     this.pvpMyTeam = matchCtx.myTeam || null;
+    this.pvpTeamCount = Math.max(2, Math.min(window.PVP_MAX_TEAMS, parseInt(matchCtx.teamCount, 10) || 2));
     this.pvpMyUid = matchCtx.myUid;
     this.pvpStartTotal = matchCtx.players.length;
     this.resetCoreState();
+    this.clearPvpLayoutClasses();
     document.body.classList.add('mode-t33', 'mode-pvp');
     document.body.classList.toggle('pvp-is-team', this.pvpModeType === 'team');
-    const modeTitle = this.pvpModeType === 'team' ? 'PVP 팀전' : 'PVP 개인전';
+    const myBadge = document.getElementById('my-stage-badge');
+    if (this.pvpModeType === 'team' && this.pvpMyTeam) {
+      const td = window.getTeamDef(this.pvpMyTeam);
+      document.documentElement.style.setProperty('--my-team-color', td.color);
+      if (myBadge) { myBadge.textContent = `나 · ${td.emoji} ${td.label}`; myBadge.style.background = td.color; }
+    } else {
+      document.documentElement.style.setProperty('--my-team-color', '#ffd43b');
+      if (myBadge) { myBadge.textContent = '나 (YOU)'; myBadge.style.background = '#ffd43b'; }
+    }
+    const modeTitle = this.pvpModeType === 'team' ? `PVP 팀전 (${this.pvpTeamCount}팀)` : 'PVP 개인전';
     document.getElementById('hud-mode-label').textContent = `${modeTitle} · ${matchCtx.roomCode}`;
     document.getElementById('stat-attackers-t33').style.display = 'block';
     document.getElementById('stat-time-label').textContent = 'TIME';
@@ -4233,6 +4496,7 @@ const app = {
     this.setTargetMode('random');
     this.updateBgmHud('main');
     this.showScreen('game');
+    this.updatePvpLayoutScale();
     this.spawnPiece();
     this.bgm.playKey('main', true);
     this.showPhaseBanner(`${modeTitle} 시작! (${this.pvpStartTotal}명)`, this.pvpModeType === 'team' ? '#ff3b8d' : '#ffd43b');
@@ -4240,33 +4504,54 @@ const app = {
     this.updatePvpTeamHud(matchCtx.players);
   },
   buildPvpOpponents(allPlayers) {
-    const leftWing = document.getElementById('ai-wing-left'), rightWing = document.getElementById('ai-wing-right');
+    const leftWing = document.getElementById('ai-wing-left');
+    const rightWing = document.getElementById('ai-wing-right');
     leftWing.innerHTML = ''; rightWing.innerHTML = '';
+    leftWing.style.cssText = ''; rightWing.style.cssText = '';
+    leftWing.classList.remove('is-empty'); rightWing.classList.remove('is-empty');
     this.pvpOpponents = []; this.pvpOppByUid = {};
+
     const others = allPlayers.filter(p => p.uid !== this.pvpMyUid).slice(0, 32);
-    others.forEach((p, idx) => {
+    const totalPlayers = others.length + 1;
+
+    document.body.classList.remove('pvp-layout-1p', 'pvp-layout-2p', 'pvp-layout-small', 'pvp-layout-odd', 'pvp-layout-even', 'pvp-layout-large');
+    if (this.pvpModeType !== 'team') {
+      if (totalPlayers <= 1) {
+        document.body.classList.add('pvp-layout-1p');
+      } else if (totalPlayers === 2) {
+        document.body.classList.add('pvp-layout-2p');
+      } else if (totalPlayers <= 10) {
+        document.body.classList.add('pvp-layout-small', totalPlayers % 2 === 1 ? 'pvp-layout-odd' : 'pvp-layout-even');
+      } else {
+        document.body.classList.add('pvp-layout-large', totalPlayers % 2 === 1 ? 'pvp-layout-odd' : 'pvp-layout-even');
+      }
+    }
+
+    const createSlot = (p, idx) => {
+      const myIdx = idx;
       const slot = document.createElement('div');
-      const teamCls = p.team === 'A' ? ' team-a' : p.team === 'B' ? ' team-b' : '';
+      const td = (this.pvpModeType === 'team' && p.team) ? window.getTeamDef(p.team) : null;
       const allyCls = (this.pvpModeType === 'team' && p.team === this.pvpMyTeam) ? ' is-ally' : '';
+      const teamCls = td ? ' team-colored' : '';
       slot.className = `ai-slot${teamCls}${allyCls}${p.alive === false ? ' ko' : ''}`;
+      if (td) slot.style.setProperty('--team-color', td.color);
       slot.dataset.uid = p.uid;
-      const tagLabel = p.team ? `${p.team}${p.isAI ? '·AI' : ''}` : (p.isAI ? 'AI' : '');
-      const tagCls = p.team === 'A' ? ' ta' : p.team === 'B' ? ' tb' : '';
+      const tagLabel = td ? `${td.short}${p.isAI ? '·AI' : ''}` : (p.isAI ? 'AI' : '');
+      const tagCls = td ? ' tc-dyn' : '';
       slot.innerHTML = `${tagLabel ? `<div class="ai-tag-mini${tagCls}">${tagLabel}</div>` : ''}<div class="ai-badges"></div><div class="ai-canvas-wrap"><canvas class="ai-canvas" width="50" height="100"></canvas><div class="ai-reticle"></div></div><div class="ai-name"></div><div class="ai-ko-tag">K.O.</div>`;
       slot.querySelector('.ai-name').textContent = p.name || '플레이어';
       slot.addEventListener('click', () => {
         if (!this.running || this.paused) return;
-        const opp = this.pvpOpponents[idx];
+        const opp = this.pvpOpponents[myIdx];
         if (!opp || !opp.alive) return;
         if (this.pvpModeType === 'team' && opp.team === this.pvpMyTeam) return;
-        if (this.manualTargetIdx === idx) { this.manualTargetIdx = null; document.getElementById('stat-manual-tgt').textContent = '자동 조준'; }
-        else { this.manualTargetIdx = idx; document.getElementById('stat-manual-tgt').textContent = `수동: ${opp.name}`; }
+        if (this.manualTargetIdx === myIdx) { this.manualTargetIdx = null; document.getElementById('stat-manual-tgt').textContent = '자동 조준'; }
+        else { this.manualTargetIdx = myIdx; document.getElementById('stat-manual-tgt').textContent = `수동: ${opp.name}`; }
         this.refreshTargetVisuals();
       });
-      if (idx < Math.ceil(others.length / 2)) leftWing.appendChild(slot); else rightWing.appendChild(slot);
       const canvas = slot.querySelector('canvas');
       const oppObj = {
-        index: idx, uid: p.uid, name: p.name || '플레이어', isAI: !!p.isAI, team: p.team || null,
+        index: myIdx, uid: p.uid, name: p.name || '플레이어', isAI: !!p.isAI, team: p.team || null,
         slotEl: slot, canvas, ctx: canvas.getContext('2d'), badgeEl: slot.querySelector('.ai-badges'),
         alive: p.alive !== false, boardStr: p.board || '', koCount: p.koCount || 0,
         badgeBits: p.badgeBits || 0, badges: p.badges || 0, danger: p.danger || 0,
@@ -4276,6 +4561,190 @@ const app = {
       };
       this.pvpOpponents.push(oppObj);
       this.pvpOppByUid[p.uid] = oppObj;
+      return slot;
+    };
+
+    if (this.pvpModeType === 'team') {
+      const tCount = Math.max(2, Math.min(window.PVP_MAX_TEAMS, this.pvpTeamCount || 2));
+      const activeDefs = window.getActiveTeams(tCount);
+      // 존재하는 모든 팀(최대 16팀)을 팀 단위로 묶되, 다른 유저가 있는 팀만 표시(내가 혼자인 팀은 내 보드가 이미 중앙에 있음)
+      const groups = [];
+      activeDefs.forEach(td => {
+        const members = others.filter(p => p.team === td.code);
+        if (members.length > 0) groups.push({ td, members });
+      });
+      // 혹시 활성 범위 외 팀 코드가 남아 있으면 누락 없이 추가
+      const knownCodes = new Set(activeDefs.map(t => t.code));
+      const strayMap = new Map();
+      others.forEach(p => {
+        if (p.team && !knownCodes.has(p.team)) {
+          if (!strayMap.has(p.team)) strayMap.set(p.team, []);
+          strayMap.get(p.team).push(p);
+        }
+      });
+      strayMap.forEach((members, code) => groups.push({ td: window.getTeamDef(code), members }));
+
+      const leftGroups = [];
+      const rightGroups = [];
+      if (tCount === 2 && groups.every(g => g.td.code === 'A' || g.td.code === 'B')) {
+        // 2팀전: 1팀 블루 왼쪽, 2팀 레드 오른쪽 고정
+        groups.forEach(g => (g.td.code === 'A' ? leftGroups : rightGroups).push(g));
+      } else {
+        // 3~16팀전: 팀이 찢어지지 않도록 팀 묶음 통째로 좌/우 균등 배분
+        let lSum = 0, rSum = 0, lGrp = 0, rGrp = 0;
+        const sorted = groups.slice().sort((a, b) => (b.members.length - a.members.length) || (a.td.num - b.td.num));
+        sorted.forEach(g => {
+          const goLeft = (lSum < rSum) || (lSum === rSum && lGrp <= rGrp);
+          if (goLeft) { leftGroups.push(g); lSum += g.members.length; lGrp++; }
+          else { rightGroups.push(g); rSum += g.members.length; rGrp++; }
+        });
+        leftGroups.sort((a, b) => a.td.num - b.td.num);
+        rightGroups.sort((a, b) => a.td.num - b.td.num);
+      }
+
+      let seqIdx = 0;
+      const appendGroups = (wingEl, arr) => {
+        if (!arr.length) { wingEl.classList.add('is-empty'); return; }
+        arr.forEach(g => {
+          const box = document.createElement('div');
+          box.className = 'pvp-team-group';
+          box.style.setProperty('--team-color', g.td.color);
+          const head = document.createElement('div');
+          head.className = 'pvp-team-group-head';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = `${g.td.emoji} ${g.td.label}`;
+          const cntSpan = document.createElement('span');
+          cntSpan.textContent = `${g.members.length}명`;
+          head.append(nameSpan, cntSpan);
+          const grid = document.createElement('div');
+          grid.className = 'pvp-team-group-grid';
+          grid.dataset.count = String(g.members.length);
+          g.members.forEach(p => grid.appendChild(createSlot(p, seqIdx++)));
+          box.append(head, grid);
+          wingEl.appendChild(box);
+        });
+      };
+      appendGroups(leftWing, leftGroups);
+      appendGroups(rightWing, rightGroups);
+    } else {
+      // 개인전:
+      // 1명: 양옆 숨김
+      // 2명: [상대1] [나]
+      // 3·5·7·9명 (및 모든 홀수 11~33명): others / 2 씩 정확히 대칭 -> 내가 정중앙!
+      // 4·6·8·10명 (및 모든 짝수 12~32명): Math.ceil(others / 2) 왼쪽, 나머지 오른쪽 -> 중앙 균형 배치!
+      const leftCount = totalPlayers === 2 ? others.length : Math.ceil(others.length / 2);
+      others.forEach((p, idx) => {
+        const slot = createSlot(p, idx);
+        if (idx < leftCount) leftWing.appendChild(slot);
+        else rightWing.appendChild(slot);
+      });
+      if (!leftWing.children.length) leftWing.classList.add('is-empty');
+      if (!rightWing.children.length) rightWing.classList.add('is-empty');
+    }
+
+    this.updatePvpLayoutScale();
+  },
+  updatePvpLayoutScale() {
+    if (this.gameMode !== 'pvp') return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw <= 760) return;
+    const leftWing = document.getElementById('ai-wing-left');
+    const rightWing = document.getElementById('ai-wing-right');
+    if (!leftWing || !rightWing) return;
+
+    const arenaH = Math.min(680, Math.max(360, vh - 96));
+    const sideW = vw <= 1040 ? 88 : 112;
+    const stageW = Math.min(arenaH / 2, 340) + sideW * 2 + 40;
+    const hasLeft = !leftWing.classList.contains('is-empty');
+    const hasRight = !rightWing.classList.contains('is-empty');
+    const wingCount = (hasLeft ? 1 : 0) + (hasRight ? 1 : 0);
+    if (!wingCount) return;
+
+    const maxWingW = Math.max(160, Math.floor((vw - stageW - 56) / wingCount));
+    const fitGrid = (count, availW, availH, gap, maxCols, hideNameBelow = 68) => {
+      const capCols = Math.min(maxCols, Math.max(1, count));
+      let best = { cols: 1, rows: Math.max(1, count), slotW: 40, slotH: 76, area: 0, compact: true };
+      for (let cols = 1; cols <= capCols; cols++) {
+        const rows = Math.ceil(count / cols);
+        const cellW = (availW - gap * (cols - 1)) / cols;
+        const cellH = (availH - gap * (rows - 1)) / rows;
+        const estNameH = cellH < hideNameBelow ? 8 : 20;
+        const boardW = Math.min(cellW - 8, (cellH - estNameH) * 0.5);
+        if (boardW <= 10) continue;
+        const area = boardW * boardW * 2;
+        if (area > best.area) {
+          best = {
+            cols, rows,
+            slotW: Math.floor(boardW + 8),
+            slotH: Math.floor(boardW * 2 + estNameH),
+            area,
+            compact: estNameH < 15
+          };
+        }
+      }
+      return best;
+    };
+
+    if (this.pvpModeType === 'team') {
+      const wingW = Math.min(maxWingW, 430);
+      [leftWing, rightWing].forEach(wing => {
+        if (wing.classList.contains('is-empty')) return;
+        const groups = Array.from(wing.querySelectorAll('.pvp-team-group'));
+        const gCount = groups.length;
+        const gGap = gCount >= 6 ? 5 : 6;
+        // 1~3팀 묶음: 1열, 4~8팀 묶음: 2열(예: 16팀전 시 좌 2×4 / 우 2×4), 9팀+: 3열
+        const gCols = gCount <= 3 ? 1 : (gCount <= 8 ? 2 : 3);
+        const gRows = Math.ceil(gCount / gCols);
+        wing.style.width = `${wingW}px`;
+        wing.style.height = `${arenaH}px`;
+        wing.style.gap = `${gGap}px`;
+        wing.style.gridTemplateColumns = `repeat(${gCols}, minmax(0, 1fr))`;
+        wing.style.gridTemplateRows = `repeat(${gRows}, minmax(0, 1fr))`;
+
+        const boxW = Math.max(70, Math.floor((wingW - gGap * (gCols - 1)) / gCols) - 12);
+        const boxH = Math.max(66, Math.floor((arenaH - gGap * (gRows - 1)) / gRows) - 26);
+
+        groups.forEach(gr => {
+          const grid = gr.querySelector('.pvp-team-group-grid');
+          const cnt = Math.max(1, parseInt(grid.dataset.count, 10) || 1);
+          const maxC = cnt <= 2 ? 2 : (cnt <= 4 ? 2 : (cnt <= 9 ? 3 : 4));
+          const b = fitGrid(cnt, boxW, boxH, 4, maxC, 66);
+          grid.style.gridTemplateColumns = `repeat(${b.cols}, ${b.slotW}px)`;
+          grid.style.gridTemplateRows = `repeat(${b.rows}, ${b.slotH}px)`;
+          grid.querySelectorAll('.ai-slot').forEach(s => s.classList.toggle('compact', b.compact));
+        });
+      });
+      return;
+    }
+
+    // 개인전 (2명, 3·5·7·9명 정중앙, 4·6·8·10명 균형, 11~33명 그리드 자동 최적화)
+    const total = this.pvpOpponents.length + 1;
+    const gap = total <= 10 ? 10 : 6;
+    const maxCols = total === 2 ? 1 : (total === 3 ? 1 : (total <= 5 ? 2 : (total <= 10 ? 3 : 4)));
+    const refCount = Math.max(leftWing.children.length, rightWing.children.length, 1);
+    const best = fitGrid(refCount, maxWingW, arenaH, gap, maxCols, total <= 10 ? 40 : 62);
+
+    [leftWing, rightWing].forEach(wing => {
+      if (wing.classList.contains('is-empty')) return;
+      const cnt = wing.children.length;
+      if (total === 2) {
+        const w2 = Math.min(best.slotW, 260);
+        const h2 = Math.min(best.slotH, arenaH);
+        wing.style.width = `${w2}px`;
+        wing.style.height = `${h2}px`;
+        wing.style.gap = '0px';
+        const slot = wing.firstElementChild;
+        if (slot) { slot.style.width = `${w2}px`; slot.style.height = `${h2}px`; }
+      } else {
+        const wCols = Math.min(best.cols, cnt);
+        const wRows = Math.ceil(cnt / wCols);
+        wing.style.gap = `${gap}px`;
+        wing.style.gridTemplateColumns = `repeat(${wCols}, ${best.slotW}px)`;
+        wing.style.gridTemplateRows = `repeat(${wRows}, ${best.slotH}px)`;
+        wing.style.width = `${wCols * best.slotW + gap * (wCols - 1)}px`;
+        wing.style.height = `${wRows * best.slotH + gap * (wRows - 1)}px`;
+      }
     });
   },
   syncPvpOpponents(allPlayers) {
@@ -4338,10 +4807,21 @@ const app = {
   },
   updatePvpTeamHud(allPlayers) {
     if (this.pvpModeType !== 'team') return;
-    const aAlive = allPlayers.filter(p => p.team === 'A' && p.alive !== false).length;
-    const bAlive = allPlayers.filter(p => p.team === 'B' && p.alive !== false).length;
-    document.getElementById('pvp-team-a-alive').textContent = `A팀 ${aAlive}`;
-    document.getElementById('pvp-team-b-alive').textContent = `B팀 ${bAlive}`;
+    const hud = document.getElementById('pvp-team-hud');
+    if (!hud) return;
+    const active = window.getActiveTeams(this.pvpTeamCount || 2);
+    hud.innerHTML = '';
+    active.forEach(td => {
+      const members = allPlayers.filter(p => p.team === td.code);
+      if (!members.length) return;
+      const aliveCnt = members.filter(p => p.alive !== false).length;
+      const span = document.createElement('span');
+      span.className = 'pvp-team-pill' + (td.code === this.pvpMyTeam ? ' is-mine' : '') + (aliveCnt === 0 ? ' is-dead' : '');
+      span.style.setProperty('--team-color', td.color);
+      span.textContent = `${td.emoji}${td.short} ${aliveCnt}`;
+      span.title = `${td.label}: 생존 ${aliveCnt} / ${members.length}명`;
+      hud.appendChild(span);
+    });
   },
   onPvpAttackIncoming(lines, fromUid) {
     if (this.gameMode !== 'pvp' || !this.running || this.ended) return;
@@ -4413,12 +4893,13 @@ const app = {
       this.fx.spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 55, ['#ff3b5c', '#666b7a', '#ff922b', '#222'], 70, 320, 1.1);
       this.fx.addShake(14, 0.35);
     }
+    const myTeamLabel = this.pvpModeType === 'team' ? window.getTeamDef(this.pvpMyTeam).label : '';
     document.getElementById('result-title').textContent = isWin
-      ? (this.pvpModeType === 'team' ? `VICTORY · ${this.pvpMyTeam}팀 승리!` : 'VICTORY · CHAMPION!')
+      ? (this.pvpModeType === 'team' ? `VICTORY · ${myTeamLabel} 승리!` : 'VICTORY · CHAMPION!')
       : 'ELIMINATED · K.O.';
     const rankEl = document.getElementById('result-rank');
     rankEl.textContent = isWin
-      ? (this.pvpModeType === 'team' ? `👑 ${this.pvpMyTeam}팀 우승!` : `👑 #1 / ${this.pvpStartTotal}`)
+      ? (this.pvpModeType === 'team' ? `👑 ${myTeamLabel} 우승!` : `👑 #1 / ${this.pvpStartTotal}`)
       : `#${finalRank} / ${this.pvpStartTotal}`;
     rankEl.className = 'result-rank ' + (isWin ? 'win' : 'dead');
     document.getElementById('result-newrec').style.display = 'none';
@@ -6270,7 +6751,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           const sub = document.createElement("div"); sub.className = "pvp-room-sub";
           const mBadge = document.createElement("span");
           mBadge.className = `pvp-badge ${rm.mode === "team" ? "team" : "solo"}`;
-          mBadge.textContent = rm.mode === "team" ? "팀전" : "개인전";
+          mBadge.textContent = rm.mode === "team" ? `팀전 ${Math.max(2, Math.min(window.PVP_MAX_TEAMS, parseInt(rm.teamCount, 10) || 2))}팀` : "개인전";
           const cBadge = document.createElement("span"); cBadge.className = "pvp-badge"; cBadge.textContent = `코드 ${rm.code || rm.id}`;
           const info = document.createElement("span");
           info.textContent = `방장: ${rm.hostName || "-"} · 최대 ${rm.maxPlayers}명 · AI ${PVP_DIFF_CONFIGS[rm.difficulty]?.label || "중"}`;
@@ -6320,9 +6801,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         code = genRoomCode();
       }
       const mode = opts.mode === "team" ? "team" : "solo";
-      const maxCap = mode === "team" ? 32 : 33;
-      let maxPlayers = Math.max(2, Math.min(maxCap, parseInt(opts.maxPlayers, 10) || maxCap));
-      if (mode === "team" && maxPlayers % 2 === 1) maxPlayers = Math.max(2, maxPlayers - 1);
+      const maxCap = window.PVP_MAX_PLAYERS || 33;
+      const maxPlayers = Math.max(2, Math.min(maxCap, parseInt(opts.maxPlayers, 10) || maxCap));
+      const maxTeams = window.getMaxTeamCount(maxPlayers);
+      const teamCount = mode === "team"
+        ? Math.max(2, Math.min(maxTeams, parseInt(opts.teamCount, 10) || 2))
+        : null;
 
       await setDoc(doc(db, "pvpRooms", code), {
         code,
@@ -6330,6 +6814,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         mode,
         isPublic: !!opts.isPublic,
         maxPlayers,
+        teamCount,
         difficulty: opts.difficulty || "mid",
         aiFill: !!opts.aiFill,
         status: "waiting",
@@ -6392,9 +6877,11 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           }
           let team = null;
           if (rm.mode === "team") {
-            const aCnt = existing.filter((p) => p.team === "A").length;
-            const bCnt = existing.filter((p) => p.team === "B").length;
-            team = aCnt <= bCnt ? "A" : "B";
+            const tCount = Math.max(2, Math.min(window.getMaxTeamCount(rm.maxPlayers), parseInt(rm.teamCount, 10) || 2));
+            const activeCodes = window.getActiveTeams(tCount).map((t) => t.code);
+            team = activeCodes.reduce((best, c) =>
+              existing.filter((p) => p.team === c).length < existing.filter((p) => p.team === best).length ? c : best
+            , activeCodes[0]);
           }
           await setDoc(myRef, {
             uid: currentUser.uid,
@@ -6481,7 +6968,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       const sub = $("pvp-waiting-sub");
       sub.innerHTML = "";
       const addBadge = (cls, txt) => { const s = document.createElement("span"); s.className = `pvp-badge ${cls}`; s.textContent = txt; sub.appendChild(s); };
-      addBadge(rm.mode === "team" ? "team" : "solo", rm.mode === "team" ? "팀전 16v16" : "개인전");
+      const isTeam = rm.mode === "team";
+      const maxTeams = window.getMaxTeamCount(rm.maxPlayers);
+      const tCount = isTeam ? Math.max(2, Math.min(maxTeams, parseInt(rm.teamCount, 10) || 2)) : 2;
+      const activeTeams = window.getActiveTeams(tCount);
+
+      addBadge(isTeam ? "team" : "solo", isTeam ? `팀전 ${tCount}팀` : "개인전");
       addBadge("", rm.isPublic ? "공개방" : "비공개방");
       addBadge("", `인원 ${this.players.length} / ${rm.maxPlayers}`);
       addBadge("ai", `AI 난이도: ${PVP_DIFF_CONFIGS[rm.difficulty]?.label || "중"}`);
@@ -6493,13 +6985,30 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         $("pvp-set-public").checked = !!rm.isPublic;
         $("pvp-set-aifill").checked = !!rm.aiFill;
         $("pvp-set-diff").value = rm.difficulty || "mid";
-        $("btn-pvp-balance-teams").style.display = rm.mode === "team" ? "inline-flex" : "none";
+        $("pvp-team-count-wrap").style.display = isTeam ? "inline-flex" : "none";
+        $("btn-pvp-balance-teams").style.display = isTeam ? "inline-flex" : "none";
+        const tcSel = $("pvp-set-teamcount");
+        if (tcSel) {
+          if (tcSel.options.length !== maxTeams - 1) {
+            tcSel.innerHTML = "";
+            for (let k = 2; k <= maxTeams; k++) {
+              const opt = document.createElement("option");
+              opt.value = String(k);
+              opt.textContent = `${k}팀`;
+              tcSel.appendChild(opt);
+            }
+          }
+          tcSel.value = String(tCount);
+        }
+        $("btn-pvp-team-minus").disabled = tCount <= 2;
+        $("btn-pvp-team-plus").disabled = tCount >= maxTeams;
       }
 
       // Render player lists
-      const isTeam = rm.mode === "team";
       $("pvp-players-solo-wrap").style.display = isTeam ? "none" : "block";
-      $("pvp-players-team-wrap").style.display = isTeam ? "grid" : "none";
+      const teamWrap = $("pvp-players-team-wrap");
+      teamWrap.style.display = isTeam ? "grid" : "none";
+      teamWrap.classList.toggle("teams-2", isTeam && tCount === 2);
 
       const makePlayerCard = (p) => {
         const el = document.createElement("div");
@@ -6514,18 +7023,41 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         info.append(name, tags);
         el.appendChild(info);
 
-        if (isHost && rm.status === "waiting" && p.uid !== currentUser?.uid) {
+        if (isHost && rm.status === "waiting") {
           const acts = document.createElement("div"); acts.className = "pvp-player-acts";
           if (isTeam) {
-            const sw = document.createElement("button"); sw.className = "pvp-mini-btn";
-            sw.textContent = p.team === "A" ? "→B" : "→A";
-            sw.addEventListener("click", () => this.hostMovePlayerTeam(p.uid, p.team === "A" ? "B" : "A"));
-            acts.appendChild(sw);
+            if (tCount === 2) {
+              const targetCode = p.team === "A" ? "B" : "A";
+              const targetDef = window.getTeamDef(targetCode);
+              const sw = document.createElement("button");
+              sw.className = "pvp-mini-btn";
+              sw.textContent = `→${targetDef.short}`;
+              sw.title = `${targetDef.label}(으)로 이동`;
+              sw.addEventListener("click", () => this.hostMovePlayerTeam(p.uid, targetCode));
+              acts.appendChild(sw);
+            } else {
+              const sel = document.createElement("select");
+              sel.className = "pvp-team-select";
+              sel.title = "이동할 팀 선택";
+              activeTeams.forEach((td) => {
+                const opt = document.createElement("option");
+                opt.value = td.code;
+                opt.textContent = `${td.emoji} ${td.short}`;
+                if (p.team === td.code) opt.selected = true;
+                sel.appendChild(opt);
+              });
+              sel.addEventListener("change", (ev) => this.hostMovePlayerTeam(p.uid, ev.target.value));
+              acts.appendChild(sel);
+            }
           }
-          const kick = document.createElement("button"); kick.className = "pvp-mini-btn danger"; kick.textContent = "강퇴";
-          kick.addEventListener("click", () => this.kickPlayer(p.uid));
-          acts.appendChild(kick);
-          el.appendChild(acts);
+          if (p.uid !== currentUser?.uid) {
+            const kick = document.createElement("button");
+            kick.className = "pvp-mini-btn danger";
+            kick.textContent = "강퇴";
+            kick.addEventListener("click", () => this.kickPlayer(p.uid));
+            acts.appendChild(kick);
+          }
+          if (acts.children.length > 0) el.appendChild(acts);
         }
         return el;
       };
@@ -6534,14 +7066,37 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         const g = $("pvp-players-grid"); g.innerHTML = "";
         this.players.forEach((p) => g.appendChild(makePlayerCard(p)));
       } else {
-        const aList = $("pvp-team-a-list"), bList = $("pvp-team-b-list");
-        aList.innerHTML = ""; bList.innerHTML = "";
-        const aArr = this.players.filter((p) => p.team === "A");
-        const bArr = this.players.filter((p) => p.team === "B");
-        $("pvp-count-a").textContent = `${aArr.length} / ${Math.floor(rm.maxPlayers / 2)}`;
-        $("pvp-count-b").textContent = `${bArr.length} / ${Math.floor(rm.maxPlayers / 2)}`;
-        aArr.forEach((p) => aList.appendChild(makePlayerCard(p)));
-        bArr.forEach((p) => bList.appendChild(makePlayerCard(p)));
+        teamWrap.innerHTML = "";
+        const suggestedCap = Math.ceil(rm.maxPlayers / tCount);
+        activeTeams.forEach((td) => {
+          const members = this.players.filter((p) => p.team === td.code);
+          const col = document.createElement("div");
+          col.className = "pvp-team-col dyn-team" + (me?.team === td.code ? " is-my-team" : "");
+          col.style.setProperty("--team-color", td.color);
+          const head = document.createElement("div");
+          head.className = "pvp-team-head";
+          const titleSpan = document.createElement("span");
+          titleSpan.style.color = td.color;
+          titleSpan.textContent = `${td.emoji} ${td.label} (${members.length}/${suggestedCap})`;
+          const joinBtn = document.createElement("button");
+          joinBtn.className = "pvp-mini-btn";
+          joinBtn.textContent = me?.team === td.code ? "현재 팀" : "이동";
+          joinBtn.disabled = me?.team === td.code || rm.status !== "waiting";
+          joinBtn.addEventListener("click", () => this.switchMyTeam(td.code));
+          head.append(titleSpan, joinBtn);
+          const list = document.createElement("div");
+          list.style.cssText = "display:flex; flex-direction:column; gap:6px;";
+          if (!members.length) {
+            const empty = document.createElement("div");
+            empty.style.cssText = "font-size:11px; color:var(--text-dim); text-align:center; padding:8px 0;";
+            empty.textContent = "비어 있음";
+            list.appendChild(empty);
+          } else {
+            members.forEach((p) => list.appendChild(makePlayerCard(p)));
+          }
+          col.append(head, list);
+          teamWrap.appendChild(col);
+        });
       }
 
       // Bottom buttons
@@ -6566,33 +7121,113 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         updatedAt: serverTimestamp()
       }).catch((e) => this.setRoomMsg(e.message, true));
     },
+    getActiveTeamCodes() {
+      const rm = this.roomData;
+      if (!rm || rm.mode !== "team") return [];
+      const maxTeams = window.getMaxTeamCount(rm.maxPlayers);
+      const tCount = Math.max(2, Math.min(maxTeams, parseInt(rm.teamCount, 10) || 2));
+      return window.getActiveTeams(tCount).map((t) => t.code);
+    },
+    formatTeamRuleError(err) {
+      if (err?.code === "permission-denied") {
+        return "권한 오류: 최대 16팀 및 방장 팀원 이동용 firestore.rules를 Firebase에 게시했는지 확인해주세요.";
+      }
+      return err?.message || "팀 변경 실패";
+    },
     async switchMyTeam(team) {
       if (!this.roomId || !this.roomData || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
-      const cap = Math.floor(this.roomData.maxPlayers / 2);
-      const cnt = this.players.filter((p) => p.team === team).length;
-      if (cnt >= cap) { this.setRoomMsg(`${team}팀이 가득 찼습니다.`, true); return; }
+      const activeCodes = this.getActiveTeamCodes();
+      if (!activeCodes.includes(team)) return;
+      const me = this.players.find((p) => p.uid === currentUser.uid);
+      if (me?.team === team) return;
+      // 방장은 인원 제한 없이 자유 이동 가능, 일반 유저는 팀 권장 정원 체크
+      if (!this.isHost()) {
+        const cap = Math.ceil(this.roomData.maxPlayers / activeCodes.length);
+        const cnt = this.players.filter((p) => p.team === team).length;
+        if (cnt >= cap) {
+          this.setRoomMsg(`${window.getTeamDef(team).label}이(가) 가득 찼습니다. (방장에게 이동 요청 가능)`, true);
+          return;
+        }
+      }
       await updateDoc(doc(db, "pvpRooms", this.roomId, "players", currentUser.uid), {
         team,
         updatedAt: serverTimestamp()
-      }).catch((e) => this.setRoomMsg(e.message, true));
+      }).catch((e) => this.setRoomMsg(this.formatTeamRuleError(e), true));
     },
     async hostMovePlayerTeam(uid, team) {
-      if (!this.isHost() || !this.roomId || this.roomData.status !== "waiting") return;
-      await updateDoc(doc(db, "pvpRooms", this.roomId, "players", uid), {
-        team,
-        updatedAt: serverTimestamp()
-      }).catch((e) => this.setRoomMsg(e.message, true));
+      if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      const activeCodes = this.getActiveTeamCodes();
+      if (!activeCodes.includes(team)) return;
+      const target = this.players.find((p) => p.uid === uid);
+      if (!target || target.team === team) return;
+      try {
+        await updateDoc(doc(db, "pvpRooms", this.roomId, "players", uid), {
+          team,
+          updatedAt: serverTimestamp()
+        });
+        this.setRoomMsg(`${target.name || "플레이어"}님을 ${window.getTeamDef(team).label}(으)로 이동했습니다.`, false, true);
+      } catch (e) {
+        this.setRoomMsg(this.formatTeamRuleError(e), true);
+      }
+    },
+    async setTeamCount(nextCount) {
+      if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      const rm = this.roomData;
+      const maxTeams = window.getMaxTeamCount(rm.maxPlayers);
+      const cur = Math.max(2, Math.min(maxTeams, parseInt(rm.teamCount, 10) || 2));
+      const next = Math.max(2, Math.min(maxTeams, parseInt(nextCount, 10) || cur));
+      if (next === cur) return;
+      const nextCodes = window.getActiveTeams(next).map((t) => t.code);
+      const nextSet = new Set(nextCodes);
+      const counts = {};
+      nextCodes.forEach((c) => { counts[c] = 0; });
+      const displaced = [];
+      this.players.forEach((p) => {
+        if (nextSet.has(p.team)) counts[p.team]++;
+        else displaced.push(p);
+      });
+      try {
+        if (displaced.length > 0) {
+          await Promise.all(displaced.map((p) => {
+            const dest = nextCodes.reduce((best, c) => counts[c] < counts[best] ? c : best, nextCodes[0]);
+            counts[dest]++;
+            return updateDoc(doc(db, "pvpRooms", this.roomId, "players", p.uid), {
+              team: dest,
+              updatedAt: serverTimestamp()
+            });
+          }));
+        }
+        await updateDoc(doc(db, "pvpRooms", this.roomId), {
+          teamCount: next,
+          updatedAt: serverTimestamp()
+        });
+        const tail = displaced.length > 0 ? ` (제외 팀 인원 ${displaced.length}명 자동 재배치)` : "";
+        this.setRoomMsg(`팀 개수를 ${next}팀으로 설정했습니다.${tail}`, false, true);
+      } catch (e) {
+        this.setRoomMsg(this.formatTeamRuleError(e), true);
+      }
     },
     async balanceTeams() {
-      if (!this.isHost() || !this.roomId || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.mode !== "team" || this.roomData.status !== "waiting") return;
+      const activeCodes = this.getActiveTeamCodes();
+      if (activeCodes.length < 2) return;
       const shuffled = this.players.slice().sort(() => Math.random() - 0.5);
-      await Promise.all(shuffled.map((p, idx) =>
-        updateDoc(doc(db, "pvpRooms", this.roomId, "players", p.uid), {
-          team: idx % 2 === 0 ? "A" : "B",
-          updatedAt: serverTimestamp()
-        })
-      )).catch((e) => this.setRoomMsg(e.message, true));
-      this.setRoomMsg("팀 밸런스를 맞췄습니다.", false, true);
+      const tasks = [];
+      shuffled.forEach((p, idx) => {
+        const targetTeam = activeCodes[idx % activeCodes.length];
+        if (p.team !== targetTeam) {
+          tasks.push(updateDoc(doc(db, "pvpRooms", this.roomId, "players", p.uid), {
+            team: targetTeam,
+            updatedAt: serverTimestamp()
+          }));
+        }
+      });
+      try {
+        await Promise.all(tasks);
+        this.setRoomMsg(`${activeCodes.length}팀 기준으로 밸런스를 맞췄습니다.`, false, true);
+      } catch (e) {
+        this.setRoomMsg(this.formatTeamRuleError(e), true);
+      }
     },
     async kickPlayer(uid) {
       if (!this.isHost() || !this.roomId) return;
@@ -6602,8 +7237,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       if (!this.isHost() || !this.roomId || !this.roomData || this.roomData.status !== "waiting") return;
       const rm = this.roomData;
       const used = new Set(this.players.map((p) => p.uid));
-      let aCnt = this.players.filter((p) => p.team === "A").length;
-      let bCnt = this.players.filter((p) => p.team === "B").length;
+      const activeCodes = this.getActiveTeamCodes();
+      const teamCounts = {};
+      activeCodes.forEach((c) => { teamCounts[c] = this.players.filter((p) => p.team === c).length; });
       const needed = rm.maxPlayers - this.players.length;
       if (needed <= 0) { this.setRoomMsg("이미 정원이 가득 찼습니다."); return; }
       const creates = [];
@@ -6612,9 +7248,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         while (used.has(`ai_${aiIdx}`)) aiIdx++;
         const aiUid = `ai_${aiIdx}`; used.add(aiUid);
         let team = null;
-        if (rm.mode === "team") {
-          team = aCnt <= bCnt ? "A" : "B";
-          if (team === "A") aCnt++; else bCnt++;
+        if (rm.mode === "team" && activeCodes.length) {
+          team = activeCodes.reduce((best, c) => teamCounts[c] < teamCounts[best] ? c : best, activeCodes[0]);
+          teamCounts[team]++;
         }
         creates.push(setDoc(doc(db, "pvpRooms", this.roomId, "players", aiUid), {
           uid: aiUid,
@@ -6656,9 +7292,12 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       let aiIdx = 0;
       while (used.has(`ai_${aiIdx}`)) aiIdx++;
       const aiUid = `ai_${aiIdx}`;
-      const aCnt = this.players.filter((p) => p.team === "A").length;
-      const bCnt = this.players.filter((p) => p.team === "B").length;
-      const team = rm.mode === "team" ? (aCnt <= bCnt ? "A" : "B") : null;
+      const activeCodes = this.getActiveTeamCodes();
+      const team = (rm.mode === "team" && activeCodes.length)
+        ? activeCodes.reduce((best, c) =>
+            this.players.filter((p) => p.team === c).length < this.players.filter((p) => p.team === best).length ? c : best
+          , activeCodes[0])
+        : null;
       const name = PVP_AI_NAMES[aiIdx % PVP_AI_NAMES.length];
       await setDoc(doc(db, "pvpRooms", this.roomId, "players", aiUid), {
         uid: aiUid, name, isAI: true, diffKey: rm.difficulty || "mid", team,
@@ -6708,10 +7347,10 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           return;
         }
         if (rm.mode === "team") {
-          const aCnt = this.players.filter((p) => p.team === "A").length;
-          const bCnt = this.players.filter((p) => p.team === "B").length;
-          if (aCnt === 0 || bCnt === 0) {
-            this.setRoomMsg("팀전은 A팀과 B팀 모두 최소 1명 이상 필요합니다.", true);
+          const activeCodes = new Set(this.getActiveTeamCodes());
+          const occupied = new Set(this.players.map((p) => p.team).filter((c) => activeCodes.has(c)));
+          if (occupied.size < 2) {
+            this.setRoomMsg("팀전은 최소 2개 이상의 팀에 각각 1명 이상 배치되어야 시작할 수 있습니다.", true);
             return;
           }
         }
@@ -6798,6 +7437,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       window.app?.startPvpGame?.({
         roomCode: this.roomData.code || this.roomId,
         mode: this.roomData.mode,
+        teamCount: this.roomData.mode === "team"
+          ? Math.max(2, Math.min(window.getMaxTeamCount(this.roomData.maxPlayers), parseInt(this.roomData.teamCount, 10) || 2))
+          : null,
         myUid: currentUser.uid,
         myTeam: me?.team || null,
         matchRound: curRound,
@@ -7073,12 +7715,30 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   $("btn-pvp-lobby-back").addEventListener("click", () => { PVP.stopLobbyWatch(); window.app?.showScreen?.("home"); });
   $("btn-pvp-refresh").addEventListener("click", () => PVP.watchPublicRooms());
 
+  const syncCreateTeamCountOptions = () => {
+    const sel = $("pvp-room-teamcount");
+    if (!sel) return;
+    const prev = parseInt(sel.value, 10) || 2;
+    const maxT = window.getMaxTeamCount($("pvp-room-max").value);
+    sel.innerHTML = "";
+    for (let k = 2; k <= maxT; k++) {
+      const opt = document.createElement("option");
+      opt.value = String(k);
+      opt.textContent = `${k}팀`;
+      sel.appendChild(opt);
+    }
+    sel.value = String(Math.max(2, Math.min(maxT, prev)));
+  };
+  syncCreateTeamCountOptions();
   $("pvp-room-mode").addEventListener("change", () => {
     const isTeam = $("pvp-room-mode").value === "team";
     const maxInput = $("pvp-room-max");
-    maxInput.max = isTeam ? "32" : "33";
-    maxInput.value = isTeam ? "32" : "33";
+    maxInput.max = "33";
+    if (!maxInput.value || parseInt(maxInput.value, 10) > 33) maxInput.value = "33";
+    $("pvp-room-teamcount-row").style.display = isTeam ? "flex" : "none";
+    syncCreateTeamCountOptions();
   });
+  $("pvp-room-max").addEventListener("input", syncCreateTeamCountOptions);
   $("pvp-create-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("btn-pvp-create");
@@ -7088,6 +7748,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         name: $("pvp-room-name").value.trim(),
         mode: $("pvp-room-mode").value,
         maxPlayers: $("pvp-room-max").value,
+        teamCount: $("pvp-room-teamcount").value,
         difficulty: $("pvp-room-diff").value,
         isPublic: $("pvp-room-public").checked,
         aiFill: $("pvp-room-aifill").checked
@@ -7120,8 +7781,17 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   $("btn-pvp-fill-ai").addEventListener("click", () => PVP.fillAI());
   $("btn-pvp-clear-ai").addEventListener("click", () => PVP.clearAI());
   $("btn-pvp-balance-teams").addEventListener("click", () => PVP.balanceTeams());
-  $("btn-pvp-join-a").addEventListener("click", () => PVP.switchMyTeam("A"));
-  $("btn-pvp-join-b").addEventListener("click", () => PVP.switchMyTeam("B"));
+  $("btn-pvp-team-minus").addEventListener("click", () => {
+    const cur = parseInt($("pvp-set-teamcount").value, 10) || 2;
+    PVP.setTeamCount(cur - 1);
+  });
+  $("btn-pvp-team-plus").addEventListener("click", () => {
+    const cur = parseInt($("pvp-set-teamcount").value, 10) || 2;
+    PVP.setTeamCount(cur + 1);
+  });
+  $("pvp-set-teamcount").addEventListener("change", (e) => {
+    PVP.setTeamCount(parseInt(e.target.value, 10));
+  });
   ["pvp-set-public", "pvp-set-aifill", "pvp-set-diff"].forEach((id) => {
     $(id).addEventListener("change", () => PVP.updateHostSettings());
   });
