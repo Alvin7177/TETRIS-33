@@ -1421,6 +1421,27 @@
     body.mode-pvp #ai-wing-right { display: none !important; }
     .pvp-team-hud { max-width: 96vw; }
   }
+
+  /* 관리자 기록 선택·일괄 삭제 툴바 & 체크박스 */
+  .admin-rec-toolbar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(8, 14, 32, 0.72);
+    border: 1px solid rgba(120, 170, 255, 0.2);
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .admin-rec-toolbar .toolbar-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .admin-chk { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
+  /* 방장 나가기 선택 모달 */
+  .host-leave-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .host-leave-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .host-leave-row select { flex: 1; min-width: 140px; }
 </style>
 </head>
 <body>
@@ -3576,7 +3597,7 @@ const app = {
     document.getElementById('btn-result-retry').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.restartGame(); });
     document.getElementById('btn-result-spectate').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.pvpSpectating = true; });
     document.getElementById('btn-result-room').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.exitPvpToRoom(); });
-    document.getElementById('btn-result-lobby').addEventListener('click', () => { document.getElementById('result-modal').classList.remove('open'); this.exitToLobby(); });
+    document.getElementById('btn-result-lobby').addEventListener('click', () => { this.exitToLobby(); });
 
     ['btn-sound-home', 'btn-sound-classic', 'btn-sound-t33', 'btn-sound-pvp-lobby', 'btn-sound-pvp-room', 'btn-sound-game'].forEach(id => {
       document.getElementById(id).addEventListener('click', () => this.openSoundModal());
@@ -3777,9 +3798,7 @@ const app = {
   },
 
   restartGame() { if (this.gameMode === 't33') this.startT33Game(); else this.startClassicGame(); },
-  exitToLobby() {
-    const wasPvp = this.gameMode === 'pvp';
-    const wasAlive = this.running && !this.ended;
+  stopPvpLocalOnly() {
     this.running = false; this.paused = false; this.ended = true; this.pvpSpectating = false;
     this.bgm.stopImmediately(); this.fx.clear();
     document.body.classList.remove('phase-2', 'phase-3', 'mode-t33', 'mode-pvp');
@@ -3787,6 +3806,18 @@ const app = {
     document.getElementById('pulse-vignette').classList.remove('active');
     document.getElementById('pause-modal').classList.remove('open');
     document.getElementById('result-modal').classList.remove('open');
+  },
+  exitToLobby() {
+    const wasPvp = this.gameMode === 'pvp';
+    const wasAlive = this.running && !this.ended;
+    if (wasPvp && window.T33PVP?.shouldAskHostLeave?.()) {
+      window.T33PVP.openHostLeaveModal({
+        onConfirmed: () => this.stopPvpLocalOnly(),
+        wasAlive
+      });
+      return;
+    }
+    this.stopPvpLocalOnly();
     if (wasPvp) {
       window.T33PVP?.leaveMatchToLobby?.(wasAlive);
       return;
@@ -5562,12 +5593,6 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       <button class="pill-btn active" id="tab-admin-users">회원가입 명단</button>
       <button class="pill-btn" id="tab-admin-records">전체 플레이 기록</button>
       <button class="pill-btn" id="tab-admin-rooms">PVP 방 관리</button>
-      <select id="admin-mode-filter" class="t33-select" style="display:none; margin-left:auto;">
-        <option value="all">전체 모드</option>
-        <option value="classic">일반 테트리스</option>
-        <option value="t33">TETRIS 33</option>
-        <option value="pvp">PVP 멀티플레이</option>
-      </select>
       <button class="btn btn-sm" id="btn-admin-refresh" style="margin-left:auto;">↻ 새로고침</button>
     </div>
     <div id="admin-users-wrap" class="t33-table-wrap">
@@ -5578,10 +5603,30 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         <tbody id="admin-users-tbody"></tbody>
       </table>
     </div>
+    <div id="admin-records-toolbar" class="admin-rec-toolbar">
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-main); font-weight:700;">
+        <input type="checkbox" id="admin-rec-check-all" class="admin-chk" /> 현재 표시 전체 선택
+      </label>
+      <select id="admin-mode-filter" class="t33-select">
+        <option value="all">전체 모드</option>
+        <option value="classic">일반 테트리스</option>
+        <option value="t33">TETRIS 33</option>
+        <option value="pvp">PVP 멀티플레이</option>
+      </select>
+      <span id="admin-rec-count-label">불러온 기록 0건</span>
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-sm btn-danger" id="btn-admin-rec-del-selected" disabled>선택 삭제 (0건)</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-admin-rec-del-filtered" disabled>표시 목록 삭제 (0건)</button>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-admin-rec-del-all">DB 전체 삭제</button>
+      </div>
+    </div>
     <div id="admin-records-wrap" class="t33-table-wrap" style="display:none;">
       <table class="t33-table">
         <thead>
-          <tr><th>일시</th><th>플레이어</th><th>이메일</th><th>모드</th><th>결과</th><th>점수</th><th>줄 / K.O.</th><th>관리</th></tr>
+          <tr>
+            <th style="width:34px; text-align:center;">선택</th>
+            <th>일시</th><th>플레이어</th><th>이메일</th><th>모드</th><th>결과</th><th>점수</th><th>줄 / K.O.</th><th>관리</th>
+          </tr>
         </thead>
         <tbody id="admin-records-tbody"></tbody>
       </table>
@@ -5622,6 +5667,28 @@ window.addEventListener('DOMContentLoaded', () => app.init());
         <button type="submit" class="btn btn-danger">정지 적용</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- PVP 방장 나가기 선택 모달 -->
+<div class="modal-backdrop" id="pvp-host-leave-modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>👑 방장 나가기</h3>
+      <button class="btn btn-sm" id="btn-host-leave-x" aria-label="닫기">✕</button>
+    </div>
+    <p id="host-leave-desc" style="font-size:13.5px; color:var(--text-dim); line-height:1.5; margin:0;"></p>
+    <div id="host-leave-delegate-box" class="pvp-form-row" style="display:none; margin:4px 0 0;">
+      <label for="host-leave-target">방장을 넘길 플레이어 선택</label>
+      <div class="host-leave-row">
+        <select id="host-leave-target" class="pvp-select"></select>
+        <button type="button" class="btn btn-primary" id="btn-host-leave-delegate">방장 위임 후 나가기</button>
+      </div>
+    </div>
+    <div class="host-leave-actions">
+      <button type="button" class="btn btn-danger" id="btn-host-leave-delete">🗑 방 완전히 삭제하고 나가기</button>
+      <button type="button" class="btn" id="btn-host-leave-cancel">취소</button>
+    </div>
   </div>
 </div>
 
@@ -5681,6 +5748,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   let lastHeartbeatSent = 0;
   let pendingGuestAction = null;
   let cachedAdminRecords = [];
+  const selectedRecordIds = new Set();
+  let _adminRecBusy = false;
   let cachedAdminUsers = [];
   let banTargetUser = null;
 
@@ -6159,11 +6228,17 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   $("btn-records-close").addEventListener("click", () => $("records-modal").classList.remove("open"));
 
   // ===== Admin Panel v2 (Users Ban/Unban/Delete, Records Delete, PVP Rooms Delete) =====
+  async function deleteRefsInChunks(refs, chunkSize = 20) {
+    for (let i = 0; i < refs.length; i += chunkSize) {
+      await Promise.all(refs.slice(i, i + chunkSize).map((r) => deleteDoc(r)));
+    }
+  }
+
   async function deleteRoomCascade(roomId) {
     const pSnap = await getDocs(collection(db, "pvpRooms", roomId, "players"));
-    await Promise.all(pSnap.docs.map((d) => deleteDoc(d.ref)));
+    await deleteRefsInChunks(pSnap.docs.map((d) => d.ref));
     const aSnap = await getDocs(collection(db, "pvpRooms", roomId, "attacks"));
-    await Promise.all(aSnap.docs.map((d) => deleteDoc(d.ref)));
+    await deleteRefsInChunks(aSnap.docs.map((d) => d.ref));
     if (rtdb) await rtdbRemove(rtdbRef(rtdb, `pvpLive/${roomId}`)).catch(() => {});
     await deleteDoc(doc(db, "pvpRooms", roomId));
   }
@@ -6236,13 +6311,80 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     });
   }
 
-  function renderAdminRecords() {
+  function getFilteredAdminRecords() {
     const filter = $("admin-mode-filter").value;
+    return filter === "all" ? cachedAdminRecords : cachedAdminRecords.filter((r) => r.mode === filter);
+  }
+
+  function updateSelectedRecordUI(visibleRows = getFilteredAdminRecords()) {
+    const btnSel = $("btn-admin-rec-del-selected");
+    const btnFilt = $("btn-admin-rec-del-filtered");
+    const btnAll = $("btn-admin-rec-del-all");
+    const chkAll = $("admin-rec-check-all");
+    const lbl = $("admin-rec-count-label");
+    if (btnSel) {
+      btnSel.disabled = _adminRecBusy || selectedRecordIds.size === 0;
+      btnSel.textContent = `선택 삭제 (${selectedRecordIds.size}건)`;
+    }
+    if (btnFilt) {
+      btnFilt.disabled = _adminRecBusy || visibleRows.length === 0;
+      btnFilt.textContent = `표시 목록 삭제 (${visibleRows.length}건)`;
+    }
+    if (btnAll) {
+      btnAll.disabled = _adminRecBusy;
+    }
+    if (lbl) lbl.textContent = `불러온 기록 ${cachedAdminRecords.length}건 (표시 ${visibleRows.length}건)`;
+    if (chkAll) {
+      const visIds = visibleRows.map((r) => r.id);
+      const checkedCount = visIds.filter((id) => selectedRecordIds.has(id)).length;
+      chkAll.checked = visIds.length > 0 && checkedCount === visIds.length;
+      chkAll.indeterminate = checkedCount > 0 && checkedCount < visIds.length;
+      chkAll.disabled = _adminRecBusy || visIds.length === 0;
+    }
+  }
+
+  async function deletePlayRecordsByIds(ids) {
+    const uniqueIds = [...new Set(ids)].filter(Boolean);
+    if (!uniqueIds.length) return 0;
+    await deleteRefsInChunks(uniqueIds.map((id) => doc(db, "playRecords", id)), 20);
+    return uniqueIds.length;
+  }
+
+  function renderAdminRecords() {
     const tbody = $("admin-records-tbody");
     tbody.innerHTML = "";
-    const rows = filter === "all" ? cachedAdminRecords : cachedAdminRecords.filter((r) => r.mode === filter);
+    const validIds = new Set(cachedAdminRecords.map((r) => r.id));
+    for (const id of [...selectedRecordIds]) {
+      if (!validIds.has(id)) selectedRecordIds.delete(id);
+    }
+    const rows = getFilteredAdminRecords();
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 9;
+      td.textContent = "표시할 플레이 기록이 없습니다.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      updateSelectedRecordUI(rows);
+      return;
+    }
     rows.forEach((r) => {
       const tr = document.createElement("tr");
+      const chkTd = document.createElement("td");
+      chkTd.style.textAlign = "center";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.className = "admin-chk";
+      chk.checked = selectedRecordIds.has(r.id);
+      chk.disabled = _adminRecBusy;
+      chk.addEventListener("change", () => {
+        if (chk.checked) selectedRecordIds.add(r.id);
+        else selectedRecordIds.delete(r.id);
+        updateSelectedRecordUI(rows);
+      });
+      chkTd.appendChild(chk);
+      tr.appendChild(chkTd);
+
       appendCell(tr, fmtDate(r.playedAt));
       appendCell(tr, r.nickname || "-");
       appendCell(tr, r.email || "-");
@@ -6253,11 +6395,14 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       const actTd = document.createElement("td");
       const delBtn = document.createElement("button");
       delBtn.className = "pvp-mini-btn danger"; delBtn.textContent = "삭제";
+      delBtn.disabled = _adminRecBusy;
       delBtn.addEventListener("click", async () => {
+        if (_adminRecBusy) return;
         if (!confirm(`${r.nickname || "플레이어"}의 기록을 삭제할까요?`)) return;
         try {
           await deleteDoc(doc(db, "playRecords", r.id));
           cachedAdminRecords = cachedAdminRecords.filter((x) => x.id !== r.id);
+          selectedRecordIds.delete(r.id);
           renderAdminRecords();
         } catch (e) { alert(`기록 삭제 실패: ${e.message}`); }
       });
@@ -6265,6 +6410,7 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       tr.appendChild(actTd);
       tbody.appendChild(tr);
     });
+    updateSelectedRecordUI(rows);
   }
 
   function renderAdminRooms(rooms) {
@@ -6371,9 +6517,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     $("tab-admin-records").classList.toggle("active", tab === "records");
     $("tab-admin-rooms").classList.toggle("active", tab === "rooms");
     $("admin-users-wrap").style.display = tab === "users" ? "block" : "none";
+    $("admin-records-toolbar").style.display = tab === "records" ? "flex" : "none";
     $("admin-records-wrap").style.display = tab === "records" ? "block" : "none";
     $("admin-rooms-wrap").style.display = tab === "rooms" ? "block" : "none";
-    $("admin-mode-filter").style.display = tab === "records" ? "inline-flex" : "none";
   }
   $("btn-admin-panel").addEventListener("click", async () => {
     if (currentProfile?.role !== "admin") return;
@@ -6387,6 +6533,71 @@ window.addEventListener('DOMContentLoaded', () => app.init());
   $("tab-admin-records").addEventListener("click", () => switchAdminTab("records"));
   $("tab-admin-rooms").addEventListener("click", () => switchAdminTab("rooms"));
   $("admin-mode-filter").addEventListener("change", renderAdminRecords);
+  $("admin-rec-check-all").addEventListener("change", (e) => {
+    const rows = getFilteredAdminRecords();
+    rows.forEach((r) => {
+      if (e.target.checked) selectedRecordIds.add(r.id);
+      else selectedRecordIds.delete(r.id);
+    });
+    renderAdminRecords();
+  });
+  $("btn-admin-rec-del-selected").addEventListener("click", async () => {
+    if (_adminRecBusy) return;
+    const ids = [...selectedRecordIds];
+    if (!ids.length || !confirm(`선택한 기록 ${ids.length}건을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    _adminRecBusy = true;
+    renderAdminRecords();
+    try {
+      await deletePlayRecordsByIds(ids);
+      const idSet = new Set(ids);
+      cachedAdminRecords = cachedAdminRecords.filter((r) => !idSet.has(r.id));
+      selectedRecordIds.clear();
+    } catch (e) {
+      alert(`선택 삭제 실패: ${e.message}`);
+    } finally {
+      _adminRecBusy = false;
+      renderAdminRecords();
+    }
+  });
+  $("btn-admin-rec-del-filtered").addEventListener("click", async () => {
+    if (_adminRecBusy) return;
+    const ids = getFilteredAdminRecords().map((r) => r.id);
+    if (!ids.length || !confirm(`현재 표시된 기록 ${ids.length}건을 일괄 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    _adminRecBusy = true;
+    renderAdminRecords();
+    try {
+      await deletePlayRecordsByIds(ids);
+      const idSet = new Set(ids);
+      cachedAdminRecords = cachedAdminRecords.filter((r) => !idSet.has(r.id));
+      ids.forEach((id) => selectedRecordIds.delete(id));
+    } catch (e) {
+      alert(`표시 목록 삭제 실패: ${e.message}`);
+    } finally {
+      _adminRecBusy = false;
+      renderAdminRecords();
+    }
+  });
+  $("btn-admin-rec-del-all").addEventListener("click", async () => {
+    if (_adminRecBusy) return;
+    if (!confirm("DB에 저장된 전체 playRecords(200건 초과분 포함)를 모두 삭제할까요?\n절대 되돌릴 수 없습니다.")) return;
+    _adminRecBusy = true;
+    renderAdminRecords();
+    try {
+      const snap = await getDocs(collection(db, "playRecords"));
+      const ids = snap.docs.map((d) => d.id);
+      if (!ids.length) { alert("삭제할 기록이 없습니다."); return; }
+      if (!confirm(`정말 총 ${ids.length}건을 모두 삭제할까요?`)) return;
+      await deletePlayRecordsByIds(ids);
+      cachedAdminRecords = [];
+      selectedRecordIds.clear();
+      alert(`총 ${ids.length}건이 삭제되었습니다.`);
+    } catch (e) {
+      alert(`전체 삭제 실패: ${e.message}`);
+    } finally {
+      _adminRecBusy = false;
+      renderAdminRecords();
+    }
+  });
 
   window.T33Auth = {
     async savePlayRecord(payload) {
@@ -6659,6 +6870,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     hostAiPushTimer: 0,
     hostAiCountedKOs: new Set(),
     _busyStart: false,
+    _selfLeaving: false,
+    _pendingLeaveOpts: null,
 
     requireLogin() {
       if (window.location.protocol === "file:") {
@@ -6686,6 +6899,8 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       this.handledAttackIds.clear();
       this.hostAiCountedKOs.clear();
       this.matchStartedLocally = false;
+      this._selfLeaving = false;
+      this._pendingLeaveOpts = null;
     },
     stopLobbyWatch() { if (this.lobbyUnsub) { this.lobbyUnsub(); this.lobbyUnsub = null; } },
     isRtdbActive() { return !!rtdb; },
@@ -6924,7 +7139,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
 
       this.roomUnsub = onSnapshot(doc(db, "pvpRooms", code), (snap) => {
         if (!snap.exists()) {
-          alert("방이 삭제되었습니다.");
+          if (this._selfLeaving) return;
+          if (window.app?.gameMode === "pvp") window.app.stopPvpLocalOnly?.();
+          alert("방장이 방을 삭제했습니다.");
           this.forceCleanupLocal();
           window.app?.showScreen?.("pvp-lobby");
           this.watchPublicRooms();
@@ -6943,7 +7160,9 @@ window.addEventListener('DOMContentLoaded', () => app.init());
           .sort((a, b) => (a.slot ?? 99) - (b.slot ?? 99) || String(a.uid).localeCompare(String(b.uid)));
         const stillIn = this.players.some((p) => p.uid === currentUser?.uid);
         if (prevMine && !stillIn && this.roomId) {
-          alert("방에서 내보내졌거나 퇴장되었습니다.");
+          if (this._selfLeaving) return;
+          if (window.app?.gameMode === "pvp") window.app.stopPvpLocalOnly?.();
+          alert("방에서 내보내졌거나 방이 삭제되었습니다.");
           this.forceCleanupLocal();
           window.app?.showScreen?.("pvp-lobby");
           this.watchPublicRooms();
@@ -7661,41 +7880,83 @@ window.addEventListener('DOMContentLoaded', () => app.init());
       window.app?.showScreen?.("pvp-room");
       this.renderRoomUI();
     },
+    shouldAskHostLeave() {
+      return !!(this.roomId && currentUser && this.isHost());
+    },
+    openHostLeaveModal(opts = {}) {
+      const otherHumans = this.players.filter((p) => !p.isAI && p.uid !== currentUser?.uid);
+      this._pendingLeaveOpts = opts;
+      const desc = $("host-leave-desc");
+      const box = $("host-leave-delegate-box");
+      const sel = $("host-leave-target");
+      const btnDel = $("btn-host-leave-delete");
+      const btnDlg = $("btn-host-leave-delegate");
+      if (btnDel) btnDel.disabled = false;
+      if (btnDlg) btnDlg.disabled = false;
+      sel.innerHTML = "";
+      if (otherHumans.length > 0) {
+        desc.textContent = "방장이 나가면 다른 참가자에게 방장을 넘기거나, 방을 완전히 삭제(모든 참가자 퇴장)할 수 있습니다.";
+        otherHumans.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p.uid;
+          opt.textContent = p.name || p.uid;
+          sel.appendChild(opt);
+        });
+        box.style.display = "flex";
+      } else {
+        desc.textContent = "현재 다른 실제 참가자가 없습니다. 방을 삭제하고 로비로 나갈까요?";
+        box.style.display = "none";
+      }
+      $("pvp-host-leave-modal").classList.add("open");
+    },
     async leaveMatchToLobby(wasAlive) {
       if (wasAlive && this.roomId) {
         this.pushMyState({ alive: false });
       }
       await this.leaveRoom();
     },
-    async leaveRoom() {
+    async leaveRoom(action = null, targetHostUid = null, opts = null) {
       const rid = this.roomId;
       const wasHost = this.isHost();
       const wasStatus = this.roomData?.status || "waiting";
+      const hadRound = Number(this.roomData?.matchRound || 0) > 0;
       const otherHumans = this.players.filter((p) => !p.isAI && p.uid !== currentUser?.uid);
-      this.forceCleanupLocal();
+
+      if (rid && currentUser && wasHost && !action) {
+        this.openHostLeaveModal({ onConfirmed: null, wasAlive: false });
+        return;
+      }
+
       if (rid && currentUser) {
+        this._selfLeaving = true;
         try {
-          // rules v9: host can delete room ONLY while status === 'waiting'
-          if (wasHost && otherHumans.length === 0 && wasStatus === "waiting") {
+          if (wasHost && action === "delete") {
             await deleteRoomCascade(rid);
+          } else if (wasHost && action === "delegate" && otherHumans.length > 0) {
+            const nextHost = otherHumans.find((p) => p.uid === targetHostUid) || otherHumans[0];
+            if (opts?.wasAlive) this.pushMyState({ alive: false });
+            await deleteDoc(doc(db, "pvpRooms", rid, "players", currentUser.uid)).catch(() => {});
+            await updateDoc(doc(db, "pvpRooms", rid), {
+              hostUid: nextHost.uid,
+              hostName: nextHost.name || "방장",
+              updatedAt: serverTimestamp()
+            });
+            if (rtdb && (wasStatus !== "waiting" || hadRound)) {
+              await rtdbSet(rtdbRef(rtdb, `pvpLive/${rid}/hostUid`), nextHost.uid).catch(() => {});
+            }
           } else {
             await deleteDoc(doc(db, "pvpRooms", rid, "players", currentUser.uid)).catch(() => {});
-            if (wasHost && otherHumans.length > 0) {
-              const nextHost = otherHumans[0];
-              if (rtdb) {
-                await rtdbSet(rtdbRef(rtdb, `pvpLive/${rid}/hostUid`), nextHost.uid).catch(() => {});
-              }
-              await updateDoc(doc(db, "pvpRooms", rid), {
-                hostUid: nextHost.uid,
-                hostName: nextHost.name || "방장",
-                updatedAt: serverTimestamp()
-              }).catch(() => {});
-            }
           }
         } catch (err) {
-          console.warn("[T33PVP] 방 퇴장 정리 오류:", err?.code, err);
+          this._selfLeaving = false;
+          console.warn("[T33PVP] 방 퇴장/삭제 오류:", err?.code, err);
+          alert(`방 처리 중 오류가 발생했습니다: ${err?.code || err?.message}`);
+          return;
         }
       }
+
+      opts?.onConfirmed?.();
+      this.forceCleanupLocal();
       window.app?.showScreen?.("pvp-lobby");
       this.watchPublicRooms();
     },
@@ -7765,6 +8026,39 @@ window.addEventListener('DOMContentLoaded', () => app.init());
     await PVP.joinRoomByCode($("pvp-join-code-input").value);
   });
   $("btn-pvp-room-leave").addEventListener("click", () => PVP.leaveRoom());
+  const closeHostLeaveModal = () => {
+    $("pvp-host-leave-modal").classList.remove("open");
+    PVP._pendingLeaveOpts = null;
+  };
+  ["btn-host-leave-x", "btn-host-leave-cancel"].forEach((id) => $(id).addEventListener("click", closeHostLeaveModal));
+  $("pvp-host-leave-modal").addEventListener("click", (e) => { if (e.target.id === "pvp-host-leave-modal") closeHostLeaveModal(); });
+  $("btn-host-leave-delegate").addEventListener("click", async () => {
+    const opts = PVP._pendingLeaveOpts;
+    const targetUid = $("host-leave-target").value;
+    const btnDlg = $("btn-host-leave-delegate");
+    const btnDel = $("btn-host-leave-delete");
+    btnDlg.disabled = true; btnDel.disabled = true;
+    try {
+      $("pvp-host-leave-modal").classList.remove("open");
+      PVP._pendingLeaveOpts = null;
+      await PVP.leaveRoom("delegate", targetUid, opts);
+    } finally {
+      btnDlg.disabled = false; btnDel.disabled = false;
+    }
+  });
+  $("btn-host-leave-delete").addEventListener("click", async () => {
+    const opts = PVP._pendingLeaveOpts;
+    const btnDlg = $("btn-host-leave-delegate");
+    const btnDel = $("btn-host-leave-delete");
+    btnDlg.disabled = true; btnDel.disabled = true;
+    try {
+      $("pvp-host-leave-modal").classList.remove("open");
+      PVP._pendingLeaveOpts = null;
+      await PVP.leaveRoom("delete", null, opts);
+    } finally {
+      btnDlg.disabled = false; btnDel.disabled = false;
+    }
+  });
   $("btn-pvp-copy-code").addEventListener("click", async () => {
     const code = $("pvp-room-code-display").textContent;
     try {
